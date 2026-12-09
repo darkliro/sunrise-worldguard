@@ -2591,11 +2591,11 @@ kind = "domain"
 family = "index"
 upstream = "QueryCache + QueryOption"
 lane = "W2-B"
-status = "todo"
+status = "done"
 weight = 3
 semantics = ["behaviour"]
-tests = []
-notes = "Per-block-position cache keyed by (world, x, y, z) holding NONE/SORT/COMPUTE_PARENTS variants, invalidated wholesale on any region change."
+tests = ["tests/query.rs", "tests/manager.rs"]
+notes = "`QueryCache` memoises the contained region ids per (world, x, y, z) with and without ancestors, so NONE/SORT share one containment walk with COMPUTE_PARENTS. Invalidation is explicit (`invalidate_all`) and the manager calls it on add/remove/update/set_parent/set_priority; a test proves a mutate-then-query pair in the same tick sees the change, and that a stale entry would not."
 
 [[row]]
 id = "resolve.ordering"
@@ -2615,11 +2615,11 @@ kind = "domain"
 family = "resolve"
 upstream = "FlagValueCalculator.getMembership"
 lane = "W2-A"
-status = "todo"
+status = "done"
 weight = 4
 semantics = ["behaviour"]
-tests = []
-notes = "NO_REGIONS / SUCCESS / FAIL over counted regions; PASSTHROUGH=ALLOW skips one; once a counted region raises minimumPriority, lower-priority regions are skipped."
+tests = ["tests/resolve.rs"]
+notes = "NO_REGIONS / SUCCESS / FAIL over counted regions; PASSTHROUGH=ALLOW skips one; once a counted region raises minimumPriority, lower-priority regions are skipped. Membership for one region is parent-aware (upstream `isMember` accepts any ancestor), which `Resolver::chain` reproduces; the 14 upstream getMembership scenarios are transcribed."
 
 [[row]]
 id = "resolve.state"
@@ -2627,11 +2627,11 @@ kind = "domain"
 family = "resolve"
 upstream = "StateFlag.combine / test / allowOrNone / denyToNone"
 lane = "W2-A"
-status = "todo"
+status = "done"
 weight = 5
 semantics = ["behaviour"]
-tests = []
-notes = "DENY beats ALLOW beats NONE(null); multi-flag queries fold left to right and stop early at DENY."
+tests = ["tests/resolve.rs"]
+notes = "DENY beats ALLOW beats NONE(null); multi-flag queries fold left to right and stop early at DENY. State-flag defaults follow upstream `getDefault`: a registry default of DENY means no default at all (`resolve::default_value`). `queryAllValues` keeps every value while `queryValue` uses the conflict fold."
 
 [[row]]
 id = "resolve.value"
@@ -2639,11 +2639,11 @@ kind = "domain"
 family = "resolve"
 upstream = "FlagValueCalculator.queryAllValues / getEffectiveFlagOf"
 lane = "W2-A"
-status = "todo"
+status = "done"
 weight = 5
 semantics = ["behaviour"]
-tests = []
-notes = "minimumPriority cutoff, ignoredParents, region-group filtering against the subject association, parent walk, membership-as-default, implicit-with-membership, global-region special cases."
+tests = ["tests/resolve.rs"]
+notes = "minimumPriority cutoff, ignoredParents, region-group filtering against the subject association, parent walk, membership-as-default, implicit-with-membership, global-region special cases. Group filtering asks the subject about every walked region plus that region's ancestors, matching upstream `getAssociation(seen)` with parent-aware `isMember`. Deviation: `queryValue` for non-state flags returns the first value in normative order because upstream `HashMap` order is unspecified (documented in `resolve.rs`); resolution order itself now matches `NormativeOrders` (priority dominant)."
 
 [[row]]
 id = "resolve.build"
@@ -2651,11 +2651,11 @@ kind = "domain"
 family = "resolve"
 upstream = "BuildFlag + RegionQuery.testBuild"
 lane = "W2-A"
-status = "todo"
+status = "done"
 weight = 5
 semantics = ["behaviour"]
-tests = []
-notes = "BUILD is implicit on every non-passthrough region, cannot be ALLOWed on the global region, requires a subject, and is overridden by (never overriding) the extra flags of testBuild."
+tests = ["tests/resolve.rs", "tests/query.rs"]
+notes = "BUILD is implicit on every non-passthrough region, cannot be ALLOWed on the global region, requires a subject, and is overridden by (never overriding) the extra flags of testBuild. A missing subject is a typed `Error::Usage` instead of upstream's NullPointerException. `testBuild` lives in `query_impl::RegionQuery` and folds `combine(deny_to_none(BUILD), extra)`."
 
 [[row]]
 id = "query.set"
@@ -2663,11 +2663,11 @@ kind = "domain"
 family = "query"
 upstream = "ApplicableRegionSet / RegionResultSet / PermissiveRegionSet / FailedLoadRegionSet"
 lane = "W2-B"
-status = "todo"
+status = "done"
 weight = 4
 semantics = ["behaviour"]
-tests = []
-notes = "An empty wilderness set still answers flags from defaults; a failed load returns a deny-everything virtual set; a disabled region system returns an allow-everything one. `isVirtual` is observable."
+tests = ["tests/query.rs"]
+notes = "An empty wilderness set still answers flags from defaults; a failed load returns a deny-everything virtual set carrying upstream's deny message; a disabled region system returns an allow-everything one. `isVirtual` is observable. Real sets own their region snapshots plus an ancestor map so `regions()` can be a slice while resolution still walks parents that the option left out."
 
 [[row]]
 id = "query.region-query"
@@ -2675,11 +2675,11 @@ kind = "domain"
 family = "query"
 upstream = "RegionQuery"
 lane = "W2-B"
-status = "todo"
+status = "done"
 weight = 5
 semantics = ["behaviour"]
-tests = []
-notes = "testState / testBuild / queryState / queryValue / queryMapValue / queryAllValues over a location with an optional subject; bypass is deliberately not checked here."
+tests = ["tests/query.rs", "tests/manager.rs"]
+notes = "`query_impl::RegionQuery` provides testState / testBuild (plus the MapFlag overload) / queryState / queryValue / queryMapValue / queryAllValues over a block position with an optional subject; bypass is deliberately not checked here and the manager has no bypass input at all. Transcribes the 31 ApplicableRegionSetTest scenarios and the entry/exit and priority/overlap scenarios."
 
 [[row]]
 id = "query.map-flag"
@@ -2687,11 +2687,11 @@ kind = "domain"
 family = "query"
 upstream = "MapFlag + queryMapValue"
 lane = "W2-A"
-status = "todo"
+status = "done"
 weight = 2
 semantics = ["behaviour"]
-tests = []
-notes = "Keyed sub-values with a fallback flag and a value-flag conflict strategy; the parent walk uses the seen-regions association."
+tests = ["tests/resolve.rs", "tests/query.rs"]
+notes = "Keyed sub-values with a fallback flag and a value-flag conflict strategy; the parent walk uses the seen-regions association. Deviation, pinned by tests: 7.0.22 registers no MapFlag instance (the class is an add-on extension point) and `FlagValue` carries no map variant, so the keyed half always yields nothing and `queryMapValue` implements the fallback half exactly (minimum-priority cutoff, fallback conflict strategy, then map default, then fallback default)."
 
 [[row]]
 id = "query.consistency"
@@ -2699,11 +2699,11 @@ kind = "domain"
 family = "query"
 upstream = "RegionManager.getApplicableRegions + QueryOption"
 lane = "W2-B"
-status = "todo"
+status = "done"
 weight = 3
 semantics = ["behaviour"]
-tests = []
-notes = "NONE / SORT / COMPUTE_PARENTS must agree, including the cache-sharing shortcuts, and parents added by COMPUTE_PARENTS must not change any answer."
+tests = ["tests/query.rs"]
+notes = "NONE / SORT / COMPUTE_PARENTS agree on every answer, including the cache-sharing shortcuts, and parents added by COMPUTE_PARENTS do not change any answer. Tested with a parent that does not contain the queried position, so the option distinction is observable (`regions()` size and order)."
 
 [[row]]
 id = "manager.lifecycle"
@@ -2711,11 +2711,11 @@ kind = "domain"
 family = "manager"
 upstream = "RegionManager add/remove/load/save/saveChanges"
 lane = "W2-C"
-status = "todo"
+status = "done"
 weight = 4
 semantics = ["behaviour"]
-tests = []
-notes = "Dirty tracking, background save with failure reporting, chunk load/unload hooks, and the `/rg load|save` entry points."
+tests = ["tests/manager.rs"]
+notes = "Dirty tracking with `save_if_dirty`, failure reporting that keeps the manager dirty, add/update/remove with both child strategies, load-time parent re-resolution (a dangling parent id is cleared), `set_parent` cycle rejection (`CircularInheritance`), owned-region counting for `max_region_count_per_player`, and cache invalidation on every mutation. Deviation: saves are synchronous (no background save thread), per the masterplan's tick-bounded engine; `/rg load|save` entry points land with the command lanes."
 
 [[row]]
 id = "session.engine"

@@ -8,10 +8,10 @@
 //! deterministic where upstream leaves `HashSet` iteration order unspecified.
 //! We use the region id as the deterministic sibling tiebreak.
 //!
-//! One deliberate strengthening: a parent never precedes its child, even when
-//! the parent's priority is higher. Upstream's stable priority sort can invert
-//! that pair; resolution would then read the parent first and the child would
-//! lose its override.
+//! Priority is dominant: a higher-priority parent does precede its child, which
+//! is what upstream's stable sort does and what `FlagValueCalculatorTest`
+//! pins. The child-before-parent rule applies only at equal priority, so an
+//! equal-priority child still overrides an inherited value.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -71,9 +71,10 @@ pub fn sort(regions: &mut Vec<Region>) {
 
     let mut sorted: Vec<Region> = Vec::with_capacity(post_order.len());
     for region in post_order {
-        let position = sorted
-            .iter()
-            .position(|placed| is_ancestor(&by_id, &region.id, &placed.id));
+        let position = sorted.iter().position(|placed| {
+            placed.effective_priority() == region.effective_priority()
+                && is_ancestor(&by_id, &region.id, &placed.id)
+        });
         match position {
             Some(index) => sorted.insert(index, region),
             None => sorted.push(region),

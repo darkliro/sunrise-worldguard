@@ -159,14 +159,17 @@ fn ordering_puts_children_before_parents_at_equal_priority() {
 }
 
 #[test]
-fn a_higher_priority_parent_still_comes_after_its_child() {
+fn a_higher_priority_parent_comes_before_its_child() {
+    // Upstream sorts by descending priority after the chain walk, so priority
+    // wins over inheritance. `FlagValueCalculatorTest` pins the resolution
+    // answers that follow from it.
     let mut parent = region("parent");
     parent.priority = 10;
     let mut child = child("child", "parent");
     child.priority = 0;
 
     let sorted = ordered([parent, child]);
-    assert_eq!(ids(&sorted), ["child", "parent"]);
+    assert_eq!(ids(&sorted), ["parent", "child"]);
 }
 
 #[test]
@@ -189,9 +192,9 @@ fn ordering_drops_duplicate_ids() {
     assert_eq!(ids(&regions), ["a"]);
 }
 
-/// A fixed-seed property test: no parent is ever emitted before its child.
+/// A fixed-seed property test: at equal priority no parent precedes its child.
 #[test]
-fn property_no_parent_precedes_its_child() {
+fn property_no_equal_priority_parent_precedes_its_child() {
     let mut seed = 0x5eed_1234_u64;
     for _ in 0..40 {
         let count = 2 + (next(&mut seed) % 30) as usize;
@@ -217,16 +220,18 @@ fn property_no_parent_precedes_its_child() {
         for region in &sorted {
             let mut current = region.parent.as_ref();
             while let Some(parent) = current {
-                assert!(
-                    positions[region.id.as_str()] < positions[parent.as_str()],
-                    "parent {parent} precedes child {} in {:?}",
-                    region.id,
-                    ids(&sorted)
-                );
-                current = sorted
-                    .iter()
-                    .find(|other| &other.id == parent)
-                    .and_then(|other| other.parent.as_ref());
+                let parent_region = sorted.iter().find(|other| &other.id == parent);
+                if let Some(parent_region) = parent_region
+                    && parent_region.effective_priority() == region.effective_priority()
+                {
+                    assert!(
+                        positions[region.id.as_str()] < positions[parent_region.id.as_str()],
+                        "equal-priority parent {parent} precedes child {} in {:?}",
+                        region.id,
+                        ids(&sorted)
+                    );
+                }
+                current = parent_region.and_then(|other| other.parent.as_ref());
             }
         }
     }
