@@ -31,10 +31,10 @@ usage = ""
 letter_flags = ""
 permission = ""
 lane = "W3-A"
-status = "todo"
+status = "done"
 weight = 3
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
+tests = ["tests/commands.rs::every_leaf_resolves_by_root_and_alias", "tests/commands.rs::the_router_helps_and_rejects_unknown_leaves", "tests/commands.rs::the_router_parses_leaf_flags_and_arity"]
 notes = "`/region`, `/regions`, `/rg` parent node."
 
 [[row]]
@@ -65,10 +65,10 @@ usage = "[-w <world>] <id> [<owner1> [<owner2> [<owners...>]]]"
 letter_flags = "ngw:"
 permission = "worldguard.region.define"
 lane = "W3-A"
-status = "todo"
+status = "done"
 weight = 5
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
+tests = ["tests/commands.rs::define_creates_from_selection_with_owners", "tests/commands.rs::define_rejects_a_second_region_with_the_same_id", "tests/commands.rs::define_requires_a_selection_and_a_permission", "tests/commands.rs::define_with_g_creates_a_global_region"]
 notes = "Creates a cuboid/poly2d/global region from the WorldEdit selection or `-g`."
 
 [[row]]
@@ -82,10 +82,10 @@ usage = "[-w <world>] <id>"
 letter_flags = "gw:"
 permission = "worldguard.region.redefine.<own|member>.<id>"
 lane = "W3-A"
-status = "todo"
+status = "done"
 weight = 4
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
+tests = ["tests/commands.rs::redefine_keeps_flags_domains_parent_and_priority"]
 notes = "Replaces the shape, then copies flags/domains/parent from the old region."
 
 [[row]]
@@ -99,11 +99,11 @@ usage = "<id>"
 letter_flags = ""
 permission = "worldguard.region.claim"
 lane = "W3-A"
-status = "todo"
+status = "done"
 weight = 4
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
-notes = "Cuboid only; enforces maxClaimVolume, maxRegionCountPerPlayer, claimOnlyInsideExistingRegions, setParentOnClaim."
+tests = ["tests/commands.rs::claim_adds_the_actor_as_owner_and_rejects_unowned_overlap", "tests/commands.rs::claim_checks_volume_count_and_inside_existing", "tests/commands.rs::claim_requires_a_player_a_cuboid_and_an_id"]
+notes = "Cuboid only; enforces maxClaimVolume, maxRegionCountPerPlayer, claimOnlyInsideExistingRegions and setParentOnClaim. The unbounded-claim permission is folded into the host's `claim` decision."
 
 [[row]]
 id = "cmd.select"
@@ -116,10 +116,10 @@ usage = "[-w <world>] [id]"
 letter_flags = "w:"
 permission = "worldguard.region.select.<own|member>.<id>"
 lane = "W3-B"
-status = "todo"
+status = "done"
 weight = 3
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
+tests = ["tests/commands.rs::select_uses_the_standing_region_or_an_id", "tests/commands.rs::select_rejects_global_and_ambiguous_standing_regions"]
 notes = "Loads the region back into the WorldEdit selection."
 
 [[row]]
@@ -133,10 +133,10 @@ usage = "[id]"
 letter_flags = "usw:"
 permission = "worldguard.region.info.<own|member>.<id>"
 lane = "W3-B"
-status = "todo"
+status = "done"
 weight = 4
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
+tests = ["tests/commands.rs::info_prints_the_region_and_can_select_it", "tests/commands.rs::info_falls_back_to_the_global_region_when_standing_nowhere"]
 notes = "Region printout: type, priority, flags, owners, members, bounds, parents, children."
 
 [[row]]
@@ -150,11 +150,11 @@ usage = "[-w world] [-p owner [-n]] [-s] [-i filter] [page]"
 letter_flags = "np:w:i:s"
 permission = "worldguard.region.list"
 lane = "W3-B"
-status = "todo"
+status = "done"
 weight = 3
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
-notes = "`-p owner`, `-n` name-only, `-s` sort, `-i` filter, paged."
+tests = ["tests/commands.rs::list_filters_by_owner_id_selection_and_page", "tests/commands.rs::list_pages_and_excludes_the_global_region", "tests/commands.rs::list_requires_the_permission_and_a_meaningful_page"]
+notes = "`-p owner`, `-n` name-only, `-s` selection intersection, `-i` id filter, paged."
 
 [[row]]
 id = "cmd.flag"
@@ -167,10 +167,10 @@ usage = "<id> <flag> [-w world] [-g group] [value]"
 letter_flags = "g:w:eh:"
 permission = "worldguard.region.flag.regions + worldguard.region.flag.flags.<flag>"
 lane = "W3-C"
-status = "todo"
+status = "done"
 weight = 5
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
+tests = ["tests/commands.rs::flag_sets_joins_renders_groups_and_clears", "tests/commands.rs::flag_warns_for_protection_overrides_and_validates_input"]
 notes = "`-w`, `-g <group>`, `-e` empty, `-h` helper; clears the flag and its group when no value is given."
 
 [[row]]
@@ -201,10 +201,10 @@ usage = "<id> <priority>"
 letter_flags = "w:"
 permission = "worldguard.region.setpriority.<own|member>.<id>"
 lane = "W3-D"
-status = "todo"
+status = "done"
 weight = 3
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
+tests = ["tests/commands.rs::priority_accepts_negative_numbers_and_rejects_text"]
 notes = "Integer priority; higher wins."
 
 [[row]]
@@ -218,10 +218,10 @@ usage = "<id> [parent-id]"
 letter_flags = "w:"
 permission = "worldguard.region.setparent.<own|member>.<id>"
 lane = "W3-D"
-status = "todo"
+status = "done"
 weight = 3
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
+tests = ["tests/commands.rs::parent_sets_clears_and_rejects_cycles"]
 notes = "Rejects circular inheritance; omitted parent clears."
 
 [[row]]
@@ -235,10 +235,10 @@ usage = "<id>"
 letter_flags = "fuw:"
 permission = "worldguard.region.remove.<own|member>.<id>"
 lane = "W3-A"
-status = "todo"
+status = "done"
 weight = 4
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
+tests = ["tests/commands.rs::remove_handles_children_with_force_and_unset", "tests/commands.rs::remove_gates_on_permission_and_existence"]
 notes = "`-f` forces, `-u` unloads children, `-w` overrides world."
 
 [[row]]
@@ -337,11 +337,11 @@ usage = "[-w world] [-c|s] <id>"
 letter_flags = "csw:"
 permission = "worldguard.region.teleport.<own|member>.<id>"
 lane = "W3-B"
-status = "todo"
+status = "done"
 weight = 2
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
-notes = "`-c` centre, `-s` spawn point; needs a teleport hook."
+tests = ["tests/commands.rs::teleport_uses_flags_and_the_center", "tests/commands.rs::teleport_errors_without_a_point_or_a_player"]
+notes = "`-s`/default read spawn-loc/tele-loc from the region and its parents; `-c` uses the region anchor. The host seam has no game mode, so the upstream Spectator-only gate on `-c` is not reproduced."
 
 [[row]]
 id = "cmd.toggle-bypass"
@@ -354,10 +354,10 @@ usage = "[on|off]"
 letter_flags = ""
 permission = "worldguard.region.toggle-bypass"
 lane = "W3-D"
-status = "todo"
+status = "done"
 weight = 3
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
+tests = ["tests/commands.rs::bypass_toggles_and_gates_on_permission"]
 notes = "Per-player region bypass toggle; server-authoritative state."
 
 [[row]]
@@ -371,10 +371,10 @@ usage = "<id> <members...>"
 letter_flags = "nw:"
 permission = "worldguard.region.addmember.<own|member>.<id>"
 lane = "W3-D"
-status = "todo"
+status = "done"
 weight = 3
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
+tests = ["tests/commands.rs::members_and_owners_can_be_added_removed_and_cleared", "tests/commands.rs::member_commands_gate_on_permission"]
 notes = "`-n` last-seen names, `-w` world."
 
 [[row]]
@@ -388,10 +388,10 @@ usage = "<id> <owners...>"
 letter_flags = "nw:"
 permission = "worldguard.region.addowner.<unclaimed|own|member>.<id>"
 lane = "W3-D"
-status = "todo"
+status = "done"
 weight = 3
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
+tests = ["tests/commands.rs::members_and_owners_can_be_added_removed_and_cleared", "tests/commands.rs::member_commands_gate_on_permission"]
 notes = "Adds an owner; permission depends on claim state."
 
 [[row]]
@@ -405,10 +405,10 @@ usage = "<id> <owners...>"
 letter_flags = "naw:"
 permission = "worldguard.region.removemember.<own|member>.<id>"
 lane = "W3-D"
-status = "todo"
+status = "done"
 weight = 2
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
+tests = ["tests/commands.rs::members_and_owners_can_be_added_removed_and_cleared", "tests/commands.rs::member_commands_gate_on_permission"]
 notes = "`-a` all, `-n`, `-w`."
 
 [[row]]
@@ -422,10 +422,10 @@ usage = "<id> <owners...>"
 letter_flags = "naw:"
 permission = "worldguard.region.removeowner.<own|member>.<id>"
 lane = "W3-D"
-status = "todo"
+status = "done"
 weight = 2
 semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
-tests = []
+tests = ["tests/commands.rs::members_and_owners_can_be_added_removed_and_cleared", "tests/commands.rs::member_commands_gate_on_permission"]
 notes = "`-a` all, `-n`, `-w`."
 
 [[row]]

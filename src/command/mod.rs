@@ -209,6 +209,9 @@ pub trait CommandHost {
     /// Replace the sender's selection, for `/rg select`.
     fn set_selection(&mut self, shape: &Shape) -> Result<()>;
 
+    /// Move the sender to a block position, for `/rg teleport`.
+    fn teleport(&mut self, pos: BlockPos);
+
     /// Whether the sender currently bypasses regions.
     fn bypass(&self) -> bool;
 
