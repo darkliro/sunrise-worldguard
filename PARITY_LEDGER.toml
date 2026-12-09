@@ -801,9 +801,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 4
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -817,9 +817,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "set-merge"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "SetFlag, default null, group default ALL."
 
 [[row]]
@@ -833,9 +833,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "implicit-with-membership", "membership-default", "deny-allow-on-global", "requires-subject"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 5
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "BuildFlag, default true, group default ALL."
 
 [[row]]
@@ -849,9 +849,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 4
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -865,9 +865,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 4
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -881,9 +881,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 3
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -897,9 +897,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 3
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -913,9 +913,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -929,9 +929,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 3
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -945,9 +945,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -961,9 +961,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -977,9 +977,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -993,9 +993,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 3
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -1009,9 +1009,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -1025,9 +1025,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -1041,9 +1041,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -1057,9 +1057,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -1073,9 +1073,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -1089,9 +1089,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -1105,9 +1105,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -1121,9 +1121,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -1137,9 +1137,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -1153,9 +1153,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -1169,9 +1169,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -1185,9 +1185,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1201,9 +1201,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1217,9 +1217,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1233,9 +1233,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1249,9 +1249,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1265,9 +1265,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1281,9 +1281,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1297,9 +1297,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1313,9 +1313,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1329,9 +1329,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1345,9 +1345,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1361,9 +1361,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1377,9 +1377,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1393,9 +1393,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1409,9 +1409,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1425,9 +1425,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1441,9 +1441,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "set-merge"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "SetFlag, default null, group default ALL."
 
 [[row]]
@@ -1457,9 +1457,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1473,9 +1473,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1489,9 +1489,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1505,9 +1505,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1521,9 +1521,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1537,9 +1537,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1553,9 +1553,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1569,9 +1569,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1585,9 +1585,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1601,9 +1601,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -1617,9 +1617,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1633,9 +1633,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1649,9 +1649,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1665,9 +1665,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1681,9 +1681,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1697,9 +1697,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1713,9 +1713,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1729,9 +1729,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1745,9 +1745,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1761,9 +1761,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1777,9 +1777,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1793,9 +1793,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1809,9 +1809,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1825,9 +1825,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1841,9 +1841,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1857,9 +1857,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "RegistryFlag, default null, group default ALL."
 
 [[row]]
@@ -1873,9 +1873,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StringFlag, default null, group default ALL."
 
 [[row]]
@@ -1889,9 +1889,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1905,9 +1905,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -1921,9 +1921,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "set-merge"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "SetFlag, default null, group default ALL."
 
 [[row]]
@@ -1937,9 +1937,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "set-merge"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "SetFlag, default null, group default ALL."
 
 [[row]]
@@ -1953,9 +1953,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "bounded-check"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "LocationFlag, default null, group default ALL."
 
 [[row]]
@@ -1969,9 +1969,9 @@ default = "null"
 group_default = "MEMBERS"
 semantics = ["parse", "marshal", "query", "bounded-check"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "LocationFlag, default null, group default MEMBERS."
 
 [[row]]
@@ -1985,9 +1985,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StringFlag, default null, group default ALL."
 
 [[row]]
@@ -2001,9 +2001,9 @@ default = "false"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default false, group default ALL."
 
 [[row]]
@@ -2017,9 +2017,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -2033,9 +2033,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -2049,9 +2049,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -2065,9 +2065,9 @@ default = "true"
 group_default = "NON_MEMBERS"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 3
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default NON_MEMBERS."
 
 [[row]]
@@ -2081,9 +2081,9 @@ default = "true"
 group_default = "NON_MEMBERS"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 3
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default NON_MEMBERS."
 
 [[row]]
@@ -2097,9 +2097,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "BooleanFlag, default null, group default ALL."
 
 [[row]]
@@ -2113,9 +2113,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -2129,9 +2129,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -2145,9 +2145,9 @@ default = "true"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query", "combine"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StateFlag, default true, group default ALL."
 
 [[row]]
@@ -2161,9 +2161,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StringFlag, default null, group default ALL."
 
 [[row]]
@@ -2177,9 +2177,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StringFlag, default null, group default ALL."
 
 [[row]]
@@ -2193,9 +2193,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StringFlag, default null, group default ALL."
 
 [[row]]
@@ -2209,9 +2209,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StringFlag, default null, group default ALL."
 
 [[row]]
@@ -2225,9 +2225,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "BooleanFlag, default null, group default ALL."
 
 [[row]]
@@ -2241,9 +2241,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "BooleanFlag, default null, group default ALL."
 
 [[row]]
@@ -2257,9 +2257,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "RegistryFlag, default null, group default ALL."
 
 [[row]]
@@ -2273,9 +2273,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "IntegerFlag, default null, group default ALL."
 
 [[row]]
@@ -2289,9 +2289,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "IntegerFlag, default null, group default ALL."
 
 [[row]]
@@ -2305,9 +2305,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "DoubleFlag, default null, group default ALL."
 
 [[row]]
@@ -2321,9 +2321,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "DoubleFlag, default null, group default ALL."
 
 [[row]]
@@ -2337,9 +2337,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "IntegerFlag, default null, group default ALL."
 
 [[row]]
@@ -2353,9 +2353,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 2
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "IntegerFlag, default null, group default ALL."
 
 [[row]]
@@ -2369,9 +2369,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "IntegerFlag, default null, group default ALL."
 
 [[row]]
@@ -2385,9 +2385,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "IntegerFlag, default null, group default ALL."
 
 [[row]]
@@ -2401,9 +2401,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StringFlag, default null, group default ALL."
 
 [[row]]
@@ -2417,9 +2417,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StringFlag, default null, group default ALL."
 
 [[row]]
@@ -2433,9 +2433,9 @@ default = "null"
 group_default = "ALL"
 semantics = ["parse", "marshal", "query"]
 lane = "W1-A"
-status = "todo"
+status = "done"
 weight = 1
-tests = []
+tests = ["tests/flags_parse.rs"]
 notes = "StringFlag, default null, group default ALL."
 
 ##############################################################################
@@ -2447,10 +2447,10 @@ kind = "domain"
 family = "model"
 upstream = "ProtectedCuboidRegion"
 lane = "W1-B"
-status = "todo"
+status = "done"
 weight = 5
 semantics = ["behaviour"]
-tests = []
+tests = ["tests/shapes.rs"]
 notes = "Inclusive block bounds; `contains` is min <= p < max+1 on all three axes; volume saturates at i32::MAX."
 
 [[row]]
@@ -2459,10 +2459,10 @@ kind = "domain"
 family = "model"
 upstream = "ProtectedPolygonalRegion"
 lane = "W1-B"
-status = "todo"
+status = "done"
 weight = 5
 semantics = ["behaviour"]
-tests = []
+tests = ["tests/shapes.rs"]
 notes = "XZ polygon plus an explicit min-y/max-y slab; the scanline/cross-product test with on-edge and on-vertex hits must match upstream point for point."
 
 [[row]]
@@ -2471,10 +2471,10 @@ kind = "domain"
 family = "model"
 upstream = "GlobalProtectedRegion"
 lane = "W1-B"
-status = "todo"
+status = "done"
 weight = 4
 semantics = ["behaviour"]
-tests = []
+tests = ["tests/shapes.rs"]
 notes = "`contains` is always false and overlap queries skip it; the region whose id is `__global__` is fed separately to resolution at priority i32::MIN."
 
 [[row]]
@@ -2495,10 +2495,10 @@ kind = "domain"
 family = "model"
 upstream = "ProtectedRegion.isValidId + Normal.normalize"
 lane = "W1-B"
-status = "todo"
+status = "done"
 weight = 3
 semantics = ["behaviour"]
-tests = []
+tests = ["tests/shapes.rs"]
 notes = "Ids match `^[A-Za-z0-9_,'\\-+/]{1,}$` and are lowercased before storage and lookup."
 
 [[row]]
@@ -2519,10 +2519,10 @@ kind = "domain"
 family = "model"
 upstream = "ProtectedRegion.priority"
 lane = "W1-C"
-status = "todo"
+status = "done"
 weight = 4
 semantics = ["behaviour"]
-tests = []
+tests = ["tests/domain_order.rs"]
 notes = "Integer priority, default 0; the `__global__` region is forced to i32::MIN whatever it stores."
 
 [[row]]
@@ -2531,10 +2531,10 @@ kind = "domain"
 family = "model"
 upstream = "DefaultDomain / PlayerDomain / GroupDomain"
 lane = "W1-C"
-status = "todo"
+status = "done"
 weight = 4
 semantics = ["behaviour"]
-tests = []
+tests = ["tests/domain_order.rs"]
 notes = "Owners and members each hold names, UUIDs and group names; membership is a union; groups resolve through the permission engine."
 
 [[row]]
@@ -2543,10 +2543,10 @@ kind = "domain"
 family = "model"
 upstream = "Association + RegionOverlapAssociation / DelayedRegionOverlapAssociation"
 lane = "W1-C"
-status = "todo"
+status = "done"
 weight = 4
 semantics = ["behaviour"]
-tests = []
+tests = ["tests/domain_order.rs"]
 notes = "OWNER/MEMBER/NON_MEMBER for one region; the overlap association answers OWNER or NON_MEMBER for a whole set, honouring useMaxPriorityAssociation and nonplayer-protection-domains."
 
 [[row]]
@@ -2555,10 +2555,10 @@ kind = "domain"
 family = "model"
 upstream = "getIntersectingRegions / intersects"
 lane = "W1-B"
-status = "todo"
+status = "done"
 weight = 3
 semantics = ["behaviour"]
-tests = []
+tests = ["tests/shapes.rs"]
 notes = "Bounding-box reject first, then exact 2D polygon intersection; global and other non-physical regions are excluded from every result."
 
 [[row]]
@@ -2567,10 +2567,10 @@ kind = "domain"
 family = "index"
 upstream = "HashMapIndex + RemovalStrategy"
 lane = "W1-D"
-status = "todo"
+status = "done"
 weight = 4
 semantics = ["behaviour"]
-tests = []
+tests = ["tests/index_spatial.rs"]
 notes = "Id-keyed map; UNREMOVE_CHILDREN clears children's parent, REMOVE_CHILDREN deletes the subtree; add/remove invalidates the query cache."
 
 [[row]]
@@ -2579,10 +2579,10 @@ kind = "domain"
 family = "index"
 upstream = "ChunkHashTable -> PriorityRTreeIndex -> HashMapIndex"
 lane = "W1-D"
-status = "todo"
+status = "done"
 weight = 3
 semantics = ["behaviour"]
-tests = []
+tests = ["tests/index_spatial.rs"]
 notes = "Upstream default is a lazily built per-chunk cache over a priority-ordered R-tree over the id map. Any structure is parity if `applyContaining`/`applyIntersecting` return identical sets; document the chosen structure and its worst-case bounds."
 
 [[row]]
@@ -2603,10 +2603,10 @@ kind = "domain"
 family = "resolve"
 upstream = "NormativeOrders"
 lane = "W1-C"
-status = "todo"
+status = "done"
 weight = 5
 semantics = ["behaviour"]
-tests = []
+tests = ["tests/domain_order.rs"]
 notes = "Stable sort by descending priority with children before parents at equal priority. Every flag query depends on this list being exact."
 
 [[row]]
@@ -2759,10 +2759,10 @@ kind = "domain"
 family = "store"
 upstream = "YamlRegionFile / DirectoryYamlDriver"
 lane = "W1-F"
-status = "todo"
+status = "done"
 weight = 4
 semantics = ["behaviour"]
-tests = []
+tests = ["tests/store_roundtrip.rs"]
 notes = "Per-world `regions.yml` with `regions.<id>.{type,min,max,min-y,max-y,points,priority,flags,owners,members,parent}`. Import and export must be lossless, including unknown keys."
 
 [[row]]
@@ -2939,10 +2939,10 @@ kind = "domain"
 family = "config"
 upstream = "WorldConfiguration + BukkitWorldConfiguration"
 lane = "W1-E"
-status = "todo"
+status = "done"
 weight = 4
 semantics = ["behaviour"]
-tests = []
+tests = ["tests/config.rs"]
 notes = "122 world-level switches (fire, explosions, damage, growth, weather, spawning, claims, limits, messages) plus inheritance from the global config. Parity is per key, not one blob."
 
 [[row]]
