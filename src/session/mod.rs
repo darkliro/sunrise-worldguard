@@ -10,6 +10,12 @@
 pub mod engine;
 pub mod handler;
 
+pub use engine::{
+    BYPASS_CACHE_LIFETIME, Clock, GameMode, HandlerFactory, Player, Position, RUN_DELAY,
+    RegionSource, SESSION_LIFETIME, Session, SessionManager, SystemClock, Weather,
+};
+pub use handler::Handler;
+
 /// How a player arrived at a position, which decides whether entry can be
 /// cancelled and whether exit-suppression applies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

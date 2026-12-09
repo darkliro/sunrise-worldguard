@@ -2723,11 +2723,11 @@ kind = "domain"
 family = "session"
 upstream = "AbstractSessionManager + Session + MoveType"
 lane = "W2-D"
-status = "todo"
+status = "done"
 weight = 3
 semantics = ["behaviour"]
-tests = []
-notes = "Per-player session with ordered handlers, 20-tick run delay, 10 s lifetime, bypass cache, reset on quit; move types decide cancellability and teleport semantics."
+tests = ["tests/session_permissions.rs"]
+notes = "Per-player sessions with the ordered handler list, creation/initialization, the 20-tick run delay, ten-minute access-expiry, reset and disconnect removal, custom handler registration, and a two-second bypass cache that never bypasses without a session or while `/rg bypass` has disabled it. MoveType carries cancellable and teleport semantics. Deviation: time is injected through `Clock` so expiry is testable without sleeping."
 
 [[row]]
 id = "session.handlers"
@@ -2735,11 +2735,11 @@ kind = "domain"
 family = "session"
 upstream = "14 default handlers, fixed order"
 lane = "W2-D"
-status = "todo"
+status = "done"
 weight = 3
 semantics = ["behaviour"]
-tests = []
-notes = "heal, feed, notify-enter, notify-exit, entry, exit, farewell, greeting, game-mode, invincibility, time-lock, weather-lock, god, water-breathing, in exactly this registration order."
+tests = ["tests/session_permissions.rs"]
+notes = "heal, feed, notify-enter, notify-exit, entry, exit, farewell, greeting, game-mode, invincibility, time-lock, weather-lock, god, water-breathing, in exactly this registration order. Entry/exit deny messages are throttled to one per two seconds; exit honours `exit-via-teleport` and a destination `exit-override`; greeting/farewell track their message and title stacks; healing and feeding respect amount, delay, min and max with the invincible/non-survival guard; game mode and player time/weather are restored on exit; notify emits the upstream enter/leave lines."
 
 [[row]]
 id = "permission.model"
@@ -2747,11 +2747,11 @@ kind = "domain"
 family = "permission"
 upstream = "RegionPermissionModel"
 lane = "W2-E"
-status = "todo"
+status = "done"
 weight = 4
 semantics = ["behaviour"]
-tests = []
-notes = "may* predicates, the `.own.<id>` / `.member.<id>` id patterns, the non-player bypass, and the flag-specific `flag.flags.<flag>.<value>` nodes."
+tests = ["tests/session_permissions.rs"]
+notes = "The may_* predicates, the `.own.<id>` / `.member.<id>` / bare `<id>` patterns (an owner also satisfies `.member`), the non-player pass-through, the flag-specific `flag.flags.<flag>` and `flag.flags.<flag>.<value>` nodes with upstream's lowercase/alphanumeric/20-character/`unset` sanitising, the `worldguard.region.bypass.<world>` node, and `region` / `region-owner` context values for the sunrise-permissions RegionContext calculator. The crate still has no dependency on sunrise-permissions; the adapter implements `PermissionLens`, which keeps the external API gate outside this crate."
 
 [[row]]
 id = "store.roundtrip"
