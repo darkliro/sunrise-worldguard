@@ -1,0 +1,2958 @@
+# WorldGuard 7.0.22 parity ledger for sunrise-worldguard.
+#
+# One [[row]] per unit of upstream behaviour that has to exist here:
+#   kind = "command"       a /rg, /wg or /wg-root command (root name + aliases)
+#   kind = "flag"          one entry of the 103-flag registry
+#   kind = "domain"        a model, index, resolver, storage, session, integration
+#                          or config area that is not a single command or flag
+#
+# Oracle: EngineHub/WorldGuard @ b1a75d0e (7.0.22-SNAPSHOT), shallow clone.
+# Schema and scoring: parity/README.md. Checked by: tools/parity_check.py.
+#
+# status: "done" | "partial" | "todo" | "platform" | "out-of-scope"
+#   platform     = required, but delivered by a Sunrise mechanism rather than a
+#                  port of the upstream Java path; counts only once it is `done`
+#   out-of-scope = documented refusal, no Sunrise equivalent will be built
+# score: done = 1.0, partial = 0.5, todo = 0, platform = 0, out-of-scope = 0
+# weight: 1 (nice to have) .. 5 (changes whether a server is protectable at all)
+# every "done" row must name at least one test.
+
+##############################################################################
+# Commands: 45 registered methods (43 leaves + 2 group nodes).
+##############################################################################
+[[row]]
+id = "cmd.region"
+kind = "command"
+family = "group"
+upstream = "/region"
+java = "region"
+aliases = ["region", "regions", "rg"]
+usage = ""
+letter_flags = ""
+permission = ""
+lane = "W3-A"
+status = "todo"
+weight = 3
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "`/region`, `/regions`, `/rg` parent node."
+
+[[row]]
+id = "cmd.worldguard"
+kind = "command"
+family = "group"
+upstream = "/worldguard"
+java = "worldGuard"
+aliases = ["worldguard", "wg"]
+usage = ""
+letter_flags = ""
+permission = ""
+lane = "W3-A"
+status = "todo"
+weight = 2
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "`/worldguard`, `/wg` parent node."
+
+[[row]]
+id = "cmd.define"
+kind = "command"
+family = "lifecycle"
+upstream = "/define"
+java = "define"
+aliases = ["define", "def", "d", "create"]
+usage = "[-w <world>] <id> [<owner1> [<owner2> [<owners...>]]]"
+letter_flags = "ngw:"
+permission = "worldguard.region.define"
+lane = "W3-A"
+status = "todo"
+weight = 5
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Creates a cuboid/poly2d/global region from the WorldEdit selection or `-g`."
+
+[[row]]
+id = "cmd.redefine"
+kind = "command"
+family = "lifecycle"
+upstream = "/redefine"
+java = "redefine"
+aliases = ["redefine", "update", "move"]
+usage = "[-w <world>] <id>"
+letter_flags = "gw:"
+permission = "worldguard.region.redefine.<own|member>.<id>"
+lane = "W3-A"
+status = "todo"
+weight = 4
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Replaces the shape, then copies flags/domains/parent from the old region."
+
+[[row]]
+id = "cmd.claim"
+kind = "command"
+family = "lifecycle"
+upstream = "/claim"
+java = "claim"
+aliases = ["claim"]
+usage = "<id>"
+letter_flags = ""
+permission = "worldguard.region.claim"
+lane = "W3-A"
+status = "todo"
+weight = 4
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Cuboid only; enforces maxClaimVolume, maxRegionCountPerPlayer, claimOnlyInsideExistingRegions, setParentOnClaim."
+
+[[row]]
+id = "cmd.select"
+kind = "command"
+family = "inspect"
+upstream = "/select"
+java = "select"
+aliases = ["select", "sel", "s"]
+usage = "[-w <world>] [id]"
+letter_flags = "w:"
+permission = "worldguard.region.select.<own|member>.<id>"
+lane = "W3-B"
+status = "todo"
+weight = 3
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Loads the region back into the WorldEdit selection."
+
+[[row]]
+id = "cmd.info"
+kind = "command"
+family = "inspect"
+upstream = "/info"
+java = "info"
+aliases = ["info", "i"]
+usage = "[id]"
+letter_flags = "usw:"
+permission = "worldguard.region.info.<own|member>.<id>"
+lane = "W3-B"
+status = "todo"
+weight = 4
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Region printout: type, priority, flags, owners, members, bounds, parents, children."
+
+[[row]]
+id = "cmd.list"
+kind = "command"
+family = "inspect"
+upstream = "/list"
+java = "list"
+aliases = ["list"]
+usage = "[-w world] [-p owner [-n]] [-s] [-i filter] [page]"
+letter_flags = "np:w:i:s"
+permission = "worldguard.region.list"
+lane = "W3-B"
+status = "todo"
+weight = 3
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "`-p owner`, `-n` name-only, `-s` sort, `-i` filter, paged."
+
+[[row]]
+id = "cmd.flag"
+kind = "command"
+family = "flags"
+upstream = "/flag"
+java = "flag"
+aliases = ["flag", "f"]
+usage = "<id> <flag> [-w world] [-g group] [value]"
+letter_flags = "g:w:eh:"
+permission = "worldguard.region.flag.regions + worldguard.region.flag.flags.<flag>"
+lane = "W3-C"
+status = "todo"
+weight = 5
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "`-w`, `-g <group>`, `-e` empty, `-h` helper; clears the flag and its group when no value is given."
+
+[[row]]
+id = "cmd.flags"
+kind = "command"
+family = "inspect"
+upstream = "/flags"
+java = "flagHelper"
+aliases = ["flags"]
+usage = "[-p <page>] [id]"
+letter_flags = "p:w:"
+permission = "worldguard.region.flag.regions.<own|member>.<id>"
+lane = "W3-B"
+status = "todo"
+weight = 2
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "`/rg flags` interactive paged flag browser."
+
+[[row]]
+id = "cmd.setpriority"
+kind = "command"
+family = "hierarchy"
+upstream = "/setpriority"
+java = "setPriority"
+aliases = ["setpriority", "priority", "pri"]
+usage = "<id> <priority>"
+letter_flags = "w:"
+permission = "worldguard.region.setpriority.<own|member>.<id>"
+lane = "W3-D"
+status = "todo"
+weight = 3
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Integer priority; higher wins."
+
+[[row]]
+id = "cmd.setparent"
+kind = "command"
+family = "hierarchy"
+upstream = "/setparent"
+java = "setParent"
+aliases = ["setparent", "parent", "par"]
+usage = "<id> [parent-id]"
+letter_flags = "w:"
+permission = "worldguard.region.setparent.<own|member>.<id>"
+lane = "W3-D"
+status = "todo"
+weight = 3
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Rejects circular inheritance; omitted parent clears."
+
+[[row]]
+id = "cmd.remove"
+kind = "command"
+family = "lifecycle"
+upstream = "/remove"
+java = "remove"
+aliases = ["remove", "delete", "del", "rem"]
+usage = "<id>"
+letter_flags = "fuw:"
+permission = "worldguard.region.remove.<own|member>.<id>"
+lane = "W3-A"
+status = "todo"
+weight = 4
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "`-f` forces, `-u` unloads children, `-w` overrides world."
+
+[[row]]
+id = "cmd.load"
+kind = "command"
+family = "lifecycle"
+upstream = "/load"
+java = "load"
+aliases = ["load", "reload"]
+usage = "[world]"
+letter_flags = "w:"
+permission = "worldguard.region.load"
+lane = "W3-A"
+status = "todo"
+weight = 2
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Reloads the region store; `-w` picks a world."
+
+[[row]]
+id = "cmd.save"
+kind = "command"
+family = "lifecycle"
+upstream = "/save"
+java = "save"
+aliases = ["save", "write"]
+usage = "[world]"
+letter_flags = "w:"
+permission = "worldguard.region.save"
+lane = "W3-A"
+status = "todo"
+weight = 2
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Writes the store back out."
+
+[[row]]
+id = "cmd.migratedb"
+kind = "command"
+family = "admin"
+upstream = "/migratedb"
+java = "migrateDB"
+aliases = ["migratedb"]
+usage = "<from> <to>"
+letter_flags = "y"
+permission = "worldguard.region.migratedb"
+lane = "W3-E"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Migrates between storage drivers."
+
+[[row]]
+id = "cmd.migrateuuid"
+kind = "command"
+family = "admin"
+upstream = "/migrateuuid"
+java = "migrateUuid"
+aliases = ["migrateuuid"]
+usage = ""
+letter_flags = ""
+permission = "worldguard.region.migrateuuid"
+lane = "W3-E"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Rewrites name-keyed domains to UUIDs."
+
+[[row]]
+id = "cmd.migrateheights"
+kind = "command"
+family = "admin"
+upstream = "/migrateheights"
+java = "migrateHeights"
+aliases = ["migrateheights"]
+usage = "[world]"
+letter_flags = "yw:"
+permission = "worldguard.region.migrateheights"
+lane = "W3-E"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Clamps region Y bounds to the new world height."
+
+[[row]]
+id = "cmd.teleport"
+kind = "command"
+family = "inspect"
+upstream = "/teleport"
+java = "teleport"
+aliases = ["teleport", "tp"]
+usage = "[-w world] [-c|s] <id>"
+letter_flags = "csw:"
+permission = "worldguard.region.teleport.<own|member>.<id>"
+lane = "W3-B"
+status = "todo"
+weight = 2
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "`-c` centre, `-s` spawn point; needs a teleport hook."
+
+[[row]]
+id = "cmd.toggle-bypass"
+kind = "command"
+family = "bypass"
+upstream = "/toggle-bypass"
+java = "toggleBypass"
+aliases = ["toggle-bypass", "bypass"]
+usage = "[on|off]"
+letter_flags = ""
+permission = "worldguard.region.toggle-bypass"
+lane = "W3-D"
+status = "todo"
+weight = 3
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Per-player region bypass toggle; server-authoritative state."
+
+[[row]]
+id = "cmd.addmember"
+kind = "command"
+family = "members"
+upstream = "/addmember"
+java = "addMember"
+aliases = ["addmember", "addmember", "addmem", "am"]
+usage = "<id> <members...>"
+letter_flags = "nw:"
+permission = "worldguard.region.addmember.<own|member>.<id>"
+lane = "W3-D"
+status = "todo"
+weight = 3
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "`-n` last-seen names, `-w` world."
+
+[[row]]
+id = "cmd.addowner"
+kind = "command"
+family = "members"
+upstream = "/addowner"
+java = "addOwner"
+aliases = ["addowner", "addowner", "ao"]
+usage = "<id> <owners...>"
+letter_flags = "nw:"
+permission = "worldguard.region.addowner.<unclaimed|own|member>.<id>"
+lane = "W3-D"
+status = "todo"
+weight = 3
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Adds an owner; permission depends on claim state."
+
+[[row]]
+id = "cmd.removemember"
+kind = "command"
+family = "members"
+upstream = "/removemember"
+java = "removeMember"
+aliases = ["removemember", "remmember", "removemem", "remmem", "rm"]
+usage = "<id> <owners...>"
+letter_flags = "naw:"
+permission = "worldguard.region.removemember.<own|member>.<id>"
+lane = "W3-D"
+status = "todo"
+weight = 2
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "`-a` all, `-n`, `-w`."
+
+[[row]]
+id = "cmd.removeowner"
+kind = "command"
+family = "members"
+upstream = "/removeowner"
+java = "removeOwner"
+aliases = ["removeowner", "remowner", "ro"]
+usage = "<id> <owners...>"
+letter_flags = "naw:"
+permission = "worldguard.region.removeowner.<own|member>.<id>"
+lane = "W3-D"
+status = "todo"
+weight = 2
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "`-a` all, `-n`, `-w`."
+
+[[row]]
+id = "cmd.version"
+kind = "command"
+family = "admin"
+upstream = "/version"
+java = "version"
+aliases = ["version"]
+usage = ""
+letter_flags = ""
+permission = "worldguard.version"
+lane = "W3-E"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Prints the plugin version."
+
+[[row]]
+id = "cmd.reload"
+kind = "command"
+family = "admin"
+upstream = "/reload"
+java = "reload"
+aliases = ["reload"]
+usage = ""
+letter_flags = ""
+permission = "worldguard.reload"
+lane = "W3-E"
+status = "todo"
+weight = 2
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Reloads WorldGuard configuration."
+
+[[row]]
+id = "cmd.report"
+kind = "command"
+family = "admin"
+upstream = "/report"
+java = "report"
+aliases = ["report"]
+usage = ""
+letter_flags = "p"
+permission = "worldguard.report"
+lane = "W3-E"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Writes a diagnostic report; `-p` asks for a paste upload."
+
+[[row]]
+id = "cmd.profile"
+kind = "command"
+family = "admin"
+upstream = "/profile"
+java = "profile"
+aliases = ["profile"]
+usage = "[-p] [-i <interval>] [-t <thread filter>] [<minutes>]"
+letter_flags = "t:i:p"
+permission = "worldguard.profile"
+lane = "W3-E"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Samples the stack; `-p`, `-i`, `-t`, minutes."
+
+[[row]]
+id = "cmd.stopprofile"
+kind = "command"
+family = "admin"
+upstream = "/stopprofile"
+java = "stopProfile"
+aliases = ["stopprofile"]
+usage = ""
+letter_flags = ""
+permission = "worldguard.profile"
+lane = "W3-E"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Stops a running profile."
+
+[[row]]
+id = "cmd.flushstates"
+kind = "command"
+family = "admin"
+upstream = "/flushstates"
+java = "flushStates"
+aliases = ["flushstates", "clearstates"]
+usage = "[player]"
+letter_flags = ""
+permission = "worldguard.flushstates"
+lane = "W3-E"
+status = "todo"
+weight = 2
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Clears cached session/handler state."
+
+[[row]]
+id = "cmd.running"
+kind = "command"
+family = "admin"
+upstream = "/running"
+java = "listRunningTasks"
+aliases = ["running", "queue"]
+usage = ""
+letter_flags = ""
+permission = "worldguard.running"
+lane = "W3-E"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Lists supervisor tasks (async region save/load)."
+
+[[row]]
+id = "cmd.debug"
+kind = "command"
+family = "admin"
+upstream = "/debug"
+java = "debug"
+aliases = ["debug"]
+usage = ""
+letter_flags = ""
+permission = "worldguard.debug"
+lane = "W3-E"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Debug subcommands."
+
+[[row]]
+id = "cmd.god"
+kind = "command"
+family = "general"
+upstream = "/god"
+java = "god"
+aliases = ["god"]
+usage = "[player]"
+letter_flags = "s"
+permission = "worldguard.god"
+lane = "W3-F"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "`-s` silent, `-o` other players; needs godmode state."
+
+[[row]]
+id = "cmd.ungod"
+kind = "command"
+family = "general"
+upstream = "/ungod"
+java = "ungod"
+aliases = ["ungod"]
+usage = "[player]"
+letter_flags = "s"
+permission = "worldguard.god"
+lane = "W3-F"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Clears godmode."
+
+[[row]]
+id = "cmd.heal"
+kind = "command"
+family = "general"
+upstream = "/heal"
+java = "heal"
+aliases = ["heal"]
+usage = "[player]"
+letter_flags = "s"
+permission = "worldguard.heal"
+lane = "W3-F"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "`-s`, other players need `worldguard.heal.other`."
+
+[[row]]
+id = "cmd.slay"
+kind = "command"
+family = "general"
+upstream = "/slay"
+java = "slay"
+aliases = ["slay"]
+usage = "[player]"
+letter_flags = "s"
+permission = "worldguard.slay"
+lane = "W3-F"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Other players need `worldguard.slay.other`."
+
+[[row]]
+id = "cmd.locate"
+kind = "command"
+family = "general"
+upstream = "/locate"
+java = "locate"
+aliases = ["locate"]
+usage = "[player]"
+letter_flags = ""
+permission = "worldguard.locate"
+lane = "W3-F"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Prints a player's position."
+
+[[row]]
+id = "cmd.stack"
+kind = "command"
+family = "general"
+upstream = "/stack"
+java = "stack"
+aliases = ["stack", ";"]
+usage = ""
+letter_flags = ""
+permission = "worldguard.stack"
+lane = "W3-F"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Stacks the held item to its max count."
+
+[[row]]
+id = "cmd.stopfire"
+kind = "command"
+family = "general"
+upstream = "/stopfire"
+java = "stopFire"
+aliases = ["stopfire"]
+usage = "[<world>]"
+letter_flags = ""
+permission = "worldguard.fire-toggle.stop"
+lane = "W3-F"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Temporarily disables fire spread."
+
+[[row]]
+id = "cmd.allowfire"
+kind = "command"
+family = "general"
+upstream = "/allowfire"
+java = "allowFire"
+aliases = ["allowfire"]
+usage = "[<world>]"
+letter_flags = ""
+permission = "worldguard.fire-toggle.stop"
+lane = "W3-F"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Re-enables fire spread."
+
+[[row]]
+id = "cmd.halt-activity"
+kind = "command"
+family = "general"
+upstream = "/halt-activity"
+java = "stopLag"
+aliases = ["halt-activity", "stoplag", "haltactivity"]
+usage = "[confirm]"
+letter_flags = "cis"
+permission = "worldguard.halt-activity"
+lane = "W3-F"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "`-c` confirm, `-i` info, `-s` silent."
+
+[[row]]
+id = "cmd.testbreak"
+kind = "command"
+family = "debug"
+upstream = "/testbreak"
+java = "fireBreakEvent"
+aliases = ["testbreak"]
+usage = "[player]"
+letter_flags = "ts"
+permission = "worldguard.debug.event"
+lane = "W3-F"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "`-t` test, `-s` silent; simulates a break."
+
+[[row]]
+id = "cmd.testplace"
+kind = "command"
+family = "debug"
+upstream = "/testplace"
+java = "firePlaceEvent"
+aliases = ["testplace"]
+usage = "[player]"
+letter_flags = "ts"
+permission = "worldguard.debug.event"
+lane = "W3-F"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Simulates a place."
+
+[[row]]
+id = "cmd.testinteract"
+kind = "command"
+family = "debug"
+upstream = "/testinteract"
+java = "fireInteractEvent"
+aliases = ["testinteract"]
+usage = "[player]"
+letter_flags = "ts"
+permission = "worldguard.debug.event"
+lane = "W3-F"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Simulates an interact."
+
+[[row]]
+id = "cmd.testdamage"
+kind = "command"
+family = "debug"
+upstream = "/testdamage"
+java = "fireDamageEvent"
+aliases = ["testdamage"]
+usage = "[player]"
+letter_flags = "ts"
+permission = "worldguard.debug.event"
+lane = "W3-F"
+status = "todo"
+weight = 1
+semantics = ["handler", "usage-text", "permission", "completion", "aliases"]
+tests = []
+notes = "Simulates entity damage."
+
+##############################################################################
+# Flags: the full 103-entry registry, with type and default.
+# `group` is the default of the companion `<flag>-group` flag; the
+# companion itself is not independently settable (`-g` is the only door).
+##############################################################################
+[[row]]
+id = "flag.passthrough"
+kind = "flag"
+family = "core"
+upstream = "Flags.PASSTHROUGH"
+flag_name = "passthrough"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 4
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.nonplayer-protection-domains"
+kind = "flag"
+family = "meta"
+upstream = "Flags.NONPLAYER_PROTECTION_DOMAINS"
+flag_name = "nonplayer-protection-domains"
+flag_type = "SetFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "set-merge"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "SetFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.build"
+kind = "flag"
+family = "core"
+upstream = "Flags.BUILD"
+flag_name = "build"
+flag_type = "BuildFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "implicit-with-membership", "membership-default", "deny-allow-on-global", "requires-subject"]
+lane = "W1-A"
+status = "todo"
+weight = 5
+tests = []
+notes = "BuildFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.block-break"
+kind = "flag"
+family = "block"
+upstream = "Flags.BLOCK_BREAK"
+flag_name = "block-break"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 4
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.block-place"
+kind = "flag"
+family = "block"
+upstream = "Flags.BLOCK_PLACE"
+flag_name = "block-place"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 4
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.use"
+kind = "flag"
+family = "block"
+upstream = "Flags.USE"
+flag_name = "use"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 3
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.interact"
+kind = "flag"
+family = "block"
+upstream = "Flags.INTERACT"
+flag_name = "interact"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 3
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.damage-animals"
+kind = "flag"
+family = "entity"
+upstream = "Flags.DAMAGE_ANIMALS"
+flag_name = "damage-animals"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.pvp"
+kind = "flag"
+family = "entity"
+upstream = "Flags.PVP"
+flag_name = "pvp"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 3
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.sleep"
+kind = "flag"
+family = "block"
+upstream = "Flags.SLEEP"
+flag_name = "sleep"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.respawn-anchors"
+kind = "flag"
+family = "block"
+upstream = "Flags.RESPAWN_ANCHORS"
+flag_name = "respawn-anchors"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.tnt"
+kind = "flag"
+family = "explosion"
+upstream = "Flags.TNT"
+flag_name = "tnt"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.chest-access"
+kind = "flag"
+family = "block"
+upstream = "Flags.CHEST_ACCESS"
+flag_name = "chest-access"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 3
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.vehicle-place"
+kind = "flag"
+family = "block"
+upstream = "Flags.VEHICLE_PLACE"
+flag_name = "vehicle-place"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.vehicle-destroy"
+kind = "flag"
+family = "block"
+upstream = "Flags.VEHICLE_DESTROY"
+flag_name = "vehicle-destroy"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.lighter"
+kind = "flag"
+family = "block"
+upstream = "Flags.LIGHTER"
+flag_name = "lighter"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.ride"
+kind = "flag"
+family = "entity"
+upstream = "Flags.RIDE"
+flag_name = "ride"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.potion-splash"
+kind = "flag"
+family = "entity"
+upstream = "Flags.POTION_SPLASH"
+flag_name = "potion-splash"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.item-frame-rotation"
+kind = "flag"
+family = "block"
+upstream = "Flags.ITEM_FRAME_ROTATION"
+flag_name = "item-frame-rotation"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.block-trampling"
+kind = "flag"
+family = "block"
+upstream = "Flags.BLOCK_TRAMPLING"
+flag_name = "block-trampling"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.firework-damage"
+kind = "flag"
+family = "entity"
+upstream = "Flags.FIREWORK_DAMAGE"
+flag_name = "firework-damage"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.use-anvil"
+kind = "flag"
+family = "block"
+upstream = "Flags.USE_ANVIL"
+flag_name = "use-anvil"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.use-dripleaf"
+kind = "flag"
+family = "block"
+upstream = "Flags.USE_DRIPLEAF"
+flag_name = "use-dripleaf"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.wind-charge-burst"
+kind = "flag"
+family = "block"
+upstream = "Flags.WIND_CHARGE_BURST"
+flag_name = "wind-charge-burst"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.item-pickup"
+kind = "flag"
+family = "entity"
+upstream = "Flags.ITEM_PICKUP"
+flag_name = "item-pickup"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.item-drop"
+kind = "flag"
+family = "entity"
+upstream = "Flags.ITEM_DROP"
+flag_name = "item-drop"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.exp-drops"
+kind = "flag"
+family = "entity"
+upstream = "Flags.EXP_DROPS"
+flag_name = "exp-drops"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.mob-damage"
+kind = "flag"
+family = "entity"
+upstream = "Flags.MOB_DAMAGE"
+flag_name = "mob-damage"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.creeper-explosion"
+kind = "flag"
+family = "explosion"
+upstream = "Flags.CREEPER_EXPLOSION"
+flag_name = "creeper-explosion"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.enderdragon-block-damage"
+kind = "flag"
+family = "explosion"
+upstream = "Flags.ENDERDRAGON_BLOCK_DAMAGE"
+flag_name = "enderdragon-block-damage"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.ghast-fireball"
+kind = "flag"
+family = "explosion"
+upstream = "Flags.GHAST_FIREBALL"
+flag_name = "ghast-fireball"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.other-explosion"
+kind = "flag"
+family = "explosion"
+upstream = "Flags.OTHER_EXPLOSION"
+flag_name = "other-explosion"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.breeze-charge-explosion"
+kind = "flag"
+family = "explosion"
+upstream = "Flags.BREEZE_CHARGE_EXPLOSION"
+flag_name = "breeze-charge-explosion"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.wither-damage"
+kind = "flag"
+family = "explosion"
+upstream = "Flags.WITHER_DAMAGE"
+flag_name = "wither-damage"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.enderman-grief"
+kind = "flag"
+family = "grief"
+upstream = "Flags.ENDERMAN_GRIEF"
+flag_name = "enderman-grief"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.snowman-trails"
+kind = "flag"
+family = "grief"
+upstream = "Flags.SNOWMAN_TRAILS"
+flag_name = "snowman-trails"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.ravager-grief"
+kind = "flag"
+family = "grief"
+upstream = "Flags.RAVAGER_GRIEF"
+flag_name = "ravager-grief"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.entity-painting-destroy"
+kind = "flag"
+family = "grief"
+upstream = "Flags.ENTITY_PAINTING_DESTROY"
+flag_name = "entity-painting-destroy"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.entity-item-frame-destroy"
+kind = "flag"
+family = "grief"
+upstream = "Flags.ENTITY_ITEM_FRAME_DESTROY"
+flag_name = "entity-item-frame-destroy"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.mob-spawning"
+kind = "flag"
+family = "spawn"
+upstream = "Flags.MOB_SPAWNING"
+flag_name = "mob-spawning"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.deny-spawn"
+kind = "flag"
+family = "spawn"
+upstream = "Flags.DENY_SPAWN"
+flag_name = "deny-spawn"
+flag_type = "SetFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "set-merge"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "SetFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.pistons"
+kind = "flag"
+family = "env"
+upstream = "Flags.PISTONS"
+flag_name = "pistons"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.fire-spread"
+kind = "flag"
+family = "env"
+upstream = "Flags.FIRE_SPREAD"
+flag_name = "fire-spread"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.lava-fire"
+kind = "flag"
+family = "env"
+upstream = "Flags.LAVA_FIRE"
+flag_name = "lava-fire"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.lightning"
+kind = "flag"
+family = "env"
+upstream = "Flags.LIGHTNING"
+flag_name = "lightning"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.snow-fall"
+kind = "flag"
+family = "env"
+upstream = "Flags.SNOW_FALL"
+flag_name = "snow-fall"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.snow-melt"
+kind = "flag"
+family = "env"
+upstream = "Flags.SNOW_MELT"
+flag_name = "snow-melt"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.ice-form"
+kind = "flag"
+family = "env"
+upstream = "Flags.ICE_FORM"
+flag_name = "ice-form"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.ice-melt"
+kind = "flag"
+family = "env"
+upstream = "Flags.ICE_MELT"
+flag_name = "ice-melt"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.frosted-ice-melt"
+kind = "flag"
+family = "env"
+upstream = "Flags.FROSTED_ICE_MELT"
+flag_name = "frosted-ice-melt"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.frosted-ice-form"
+kind = "flag"
+family = "block"
+upstream = "Flags.FROSTED_ICE_FORM"
+flag_name = "frosted-ice-form"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.mushroom-growth"
+kind = "flag"
+family = "env"
+upstream = "Flags.MUSHROOM_GROWTH"
+flag_name = "mushroom-growth"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.leaf-decay"
+kind = "flag"
+family = "env"
+upstream = "Flags.LEAF_DECAY"
+flag_name = "leaf-decay"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.grass-growth"
+kind = "flag"
+family = "env"
+upstream = "Flags.GRASS_GROWTH"
+flag_name = "grass-growth"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.mycelium-spread"
+kind = "flag"
+family = "env"
+upstream = "Flags.MYCELIUM_SPREAD"
+flag_name = "mycelium-spread"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.vine-growth"
+kind = "flag"
+family = "env"
+upstream = "Flags.VINE_GROWTH"
+flag_name = "vine-growth"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.rock-growth"
+kind = "flag"
+family = "env"
+upstream = "Flags.ROCK_GROWTH"
+flag_name = "rock-growth"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.sculk-growth"
+kind = "flag"
+family = "env"
+upstream = "Flags.SCULK_GROWTH"
+flag_name = "sculk-growth"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.crop-growth"
+kind = "flag"
+family = "env"
+upstream = "Flags.CROP_GROWTH"
+flag_name = "crop-growth"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.soil-dry"
+kind = "flag"
+family = "env"
+upstream = "Flags.SOIL_DRY"
+flag_name = "soil-dry"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.coral-fade"
+kind = "flag"
+family = "env"
+upstream = "Flags.CORAL_FADE"
+flag_name = "coral-fade"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.copper-fade"
+kind = "flag"
+family = "env"
+upstream = "Flags.COPPER_FADE"
+flag_name = "copper-fade"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.water-flow"
+kind = "flag"
+family = "env"
+upstream = "Flags.WATER_FLOW"
+flag_name = "water-flow"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.lava-flow"
+kind = "flag"
+family = "env"
+upstream = "Flags.LAVA_FLOW"
+flag_name = "lava-flow"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.moisture-change"
+kind = "flag"
+family = "env"
+upstream = "Flags.MOISTURE_CHANGE"
+flag_name = "moisture-change"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.lava-harden"
+kind = "flag"
+family = "env"
+upstream = "Flags.LAVA_HARDEN"
+flag_name = "lava-harden"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.weather-lock"
+kind = "flag"
+family = "climate"
+upstream = "Flags.WEATHER_LOCK"
+flag_name = "weather-lock"
+flag_type = "RegistryFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "RegistryFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.time-lock"
+kind = "flag"
+family = "climate"
+upstream = "Flags.TIME_LOCK"
+flag_name = "time-lock"
+flag_type = "StringFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "StringFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.send-chat"
+kind = "flag"
+family = "chat"
+upstream = "Flags.SEND_CHAT"
+flag_name = "send-chat"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.receive-chat"
+kind = "flag"
+family = "chat"
+upstream = "Flags.RECEIVE_CHAT"
+flag_name = "receive-chat"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.blocked-cmds"
+kind = "flag"
+family = "chat"
+upstream = "Flags.BLOCKED_CMDS"
+flag_name = "blocked-cmds"
+flag_type = "SetFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "set-merge"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "SetFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.allowed-cmds"
+kind = "flag"
+family = "chat"
+upstream = "Flags.ALLOWED_CMDS"
+flag_name = "allowed-cmds"
+flag_type = "SetFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "set-merge"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "SetFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.teleport"
+kind = "flag"
+family = "teleport"
+upstream = "Flags.TELEPORT"
+flag_name = "teleport"
+flag_type = "LocationFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "bounded-check"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "LocationFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.spawn"
+kind = "flag"
+family = "teleport"
+upstream = "Flags.SPAWN"
+flag_name = "spawn"
+flag_type = "LocationFlag"
+default = "null"
+group_default = "MEMBERS"
+semantics = ["parse", "marshal", "query", "bounded-check"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "LocationFlag, default null, group default MEMBERS."
+
+[[row]]
+id = "flag.teleport-message"
+kind = "flag"
+family = "teleport"
+upstream = "Flags.TELEPORT_MESSAGE"
+flag_name = "teleport-message"
+flag_type = "StringFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StringFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.invincible"
+kind = "flag"
+family = "player"
+upstream = "Flags.INVINCIBLE"
+flag_name = "invincible"
+flag_type = "StateFlag"
+default = "false"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "StateFlag, default false, group default ALL."
+
+[[row]]
+id = "flag.fall-damage"
+kind = "flag"
+family = "player"
+upstream = "Flags.FALL_DAMAGE"
+flag_name = "fall-damage"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.natural-health-regen"
+kind = "flag"
+family = "player"
+upstream = "Flags.NATURAL_HEALTH_REGEN"
+flag_name = "natural-health-regen"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.natural-hunger-drain"
+kind = "flag"
+family = "player"
+upstream = "Flags.NATURAL_HUNGER_DRAIN"
+flag_name = "natural-hunger-drain"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.entry"
+kind = "flag"
+family = "entry"
+upstream = "Flags.ENTRY"
+flag_name = "entry"
+flag_type = "StateFlag"
+default = "true"
+group_default = "NON_MEMBERS"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 3
+tests = []
+notes = "StateFlag, default true, group default NON_MEMBERS."
+
+[[row]]
+id = "flag.exit"
+kind = "flag"
+family = "entry"
+upstream = "Flags.EXIT"
+flag_name = "exit"
+flag_type = "StateFlag"
+default = "true"
+group_default = "NON_MEMBERS"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 3
+tests = []
+notes = "StateFlag, default true, group default NON_MEMBERS."
+
+[[row]]
+id = "flag.exit-override"
+kind = "flag"
+family = "entry"
+upstream = "Flags.EXIT_OVERRIDE"
+flag_name = "exit-override"
+flag_type = "BooleanFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "BooleanFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.exit-via-teleport"
+kind = "flag"
+family = "entry"
+upstream = "Flags.EXIT_VIA_TELEPORT"
+flag_name = "exit-via-teleport"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.enderpearl"
+kind = "flag"
+family = "entity"
+upstream = "Flags.ENDERPEARL"
+flag_name = "enderpearl"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.chorus-fruit-teleport"
+kind = "flag"
+family = "entity"
+upstream = "Flags.CHORUS_FRUIT_TELEPORT"
+flag_name = "chorus-fruit-teleport"
+flag_type = "StateFlag"
+default = "true"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query", "combine"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StateFlag, default true, group default ALL."
+
+[[row]]
+id = "flag.greeting"
+kind = "flag"
+family = "entry"
+upstream = "Flags.GREETING"
+flag_name = "greeting"
+flag_type = "StringFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "StringFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.farewell"
+kind = "flag"
+family = "entry"
+upstream = "Flags.FAREWELL"
+flag_name = "farewell"
+flag_type = "StringFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "StringFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.greeting-title"
+kind = "flag"
+family = "entry"
+upstream = "Flags.GREETING_TITLE"
+flag_name = "greeting-title"
+flag_type = "StringFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StringFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.farewell-title"
+kind = "flag"
+family = "entry"
+upstream = "Flags.FAREWELL_TITLE"
+flag_name = "farewell-title"
+flag_type = "StringFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StringFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.notify-enter"
+kind = "flag"
+family = "entry"
+upstream = "Flags.NOTIFY_ENTER"
+flag_name = "notify-enter"
+flag_type = "BooleanFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "BooleanFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.notify-leave"
+kind = "flag"
+family = "entry"
+upstream = "Flags.NOTIFY_LEAVE"
+flag_name = "notify-leave"
+flag_type = "BooleanFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "BooleanFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.game-mode"
+kind = "flag"
+family = "player"
+upstream = "Flags.GAME_MODE"
+flag_name = "game-mode"
+flag_type = "RegistryFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "RegistryFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.heal-delay"
+kind = "flag"
+family = "player"
+upstream = "Flags.HEAL_DELAY"
+flag_name = "heal-delay"
+flag_type = "IntegerFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "IntegerFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.heal-amount"
+kind = "flag"
+family = "player"
+upstream = "Flags.HEAL_AMOUNT"
+flag_name = "heal-amount"
+flag_type = "IntegerFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "IntegerFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.heal-min-health"
+kind = "flag"
+family = "player"
+upstream = "Flags.HEAL_MIN_HEALTH"
+flag_name = "heal-min-health"
+flag_type = "DoubleFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "DoubleFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.heal-max-health"
+kind = "flag"
+family = "player"
+upstream = "Flags.HEAL_MAX_HEALTH"
+flag_name = "heal-max-health"
+flag_type = "DoubleFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "DoubleFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.feed-delay"
+kind = "flag"
+family = "player"
+upstream = "Flags.FEED_DELAY"
+flag_name = "feed-delay"
+flag_type = "IntegerFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "IntegerFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.feed-amount"
+kind = "flag"
+family = "player"
+upstream = "Flags.FEED_AMOUNT"
+flag_name = "feed-amount"
+flag_type = "IntegerFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 2
+tests = []
+notes = "IntegerFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.feed-min-hunger"
+kind = "flag"
+family = "player"
+upstream = "Flags.FEED_MIN_HUNGER"
+flag_name = "feed-min-hunger"
+flag_type = "IntegerFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "IntegerFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.feed-max-hunger"
+kind = "flag"
+family = "player"
+upstream = "Flags.FEED_MAX_HUNGER"
+flag_name = "feed-max-hunger"
+flag_type = "IntegerFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "IntegerFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.deny-message"
+kind = "flag"
+family = "chat"
+upstream = "Flags.DENY_MESSAGE"
+flag_name = "deny-message"
+flag_type = "StringFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StringFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.entry-deny-message"
+kind = "flag"
+family = "entry"
+upstream = "Flags.ENTRY_DENY_MESSAGE"
+flag_name = "entry-deny-message"
+flag_type = "StringFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StringFlag, default null, group default ALL."
+
+[[row]]
+id = "flag.exit-deny-message"
+kind = "flag"
+family = "entry"
+upstream = "Flags.EXIT_DENY_MESSAGE"
+flag_name = "exit-deny-message"
+flag_type = "StringFlag"
+default = "null"
+group_default = "ALL"
+semantics = ["parse", "marshal", "query"]
+lane = "W1-A"
+status = "todo"
+weight = 1
+tests = []
+notes = "StringFlag, default null, group default ALL."
+
+##############################################################################
+# Domains: models, engine, storage, protection wiring, integrations, config.
+##############################################################################
+[[row]]
+id = "model.region.cuboid"
+kind = "domain"
+family = "model"
+upstream = "ProtectedCuboidRegion"
+lane = "W1-B"
+status = "todo"
+weight = 5
+semantics = ["behaviour"]
+tests = []
+notes = "Inclusive block bounds; `contains` is min <= p < max+1 on all three axes; volume saturates at i32::MAX."
+
+[[row]]
+id = "model.region.poly2d"
+kind = "domain"
+family = "model"
+upstream = "ProtectedPolygonalRegion"
+lane = "W1-B"
+status = "todo"
+weight = 5
+semantics = ["behaviour"]
+tests = []
+notes = "XZ polygon plus an explicit min-y/max-y slab; the scanline/cross-product test with on-edge and on-vertex hits must match upstream point for point."
+
+[[row]]
+id = "model.region.global"
+kind = "domain"
+family = "model"
+upstream = "GlobalProtectedRegion"
+lane = "W1-B"
+status = "todo"
+weight = 4
+semantics = ["behaviour"]
+tests = []
+notes = "`contains` is always false and overlap queries skip it; the region whose id is `__global__` is fed separately to resolution at priority i32::MIN."
+
+[[row]]
+id = "model.region.custom-types"
+kind = "domain"
+family = "model"
+upstream = "third-party ProtectedRegion subclasses"
+lane = "W1-B"
+status = "out-of-scope"
+weight = 1
+semantics = ["behaviour"]
+tests = []
+notes = "Upstream loads unknown storage `type` values through plugin-provided classes. Sunrise has no plugin shapes; an unknown type must fail the load loudly instead of being skipped."
+
+[[row]]
+id = "model.region.id-rules"
+kind = "domain"
+family = "model"
+upstream = "ProtectedRegion.isValidId + Normal.normalize"
+lane = "W1-B"
+status = "todo"
+weight = 3
+semantics = ["behaviour"]
+tests = []
+notes = "Ids match `^[A-Za-z0-9_,'\\-+/]{1,}$` and are lowercased before storage and lookup."
+
+[[row]]
+id = "model.region.parent"
+kind = "domain"
+family = "model"
+upstream = "ProtectedRegion.setParent / CircularInheritanceException"
+lane = "W1-C"
+status = "todo"
+weight = 4
+semantics = ["behaviour"]
+tests = []
+notes = "Single parent chain, cycle-rejected, walk-up flag lookup, child-before-parent ordering."
+
+[[row]]
+id = "model.region.priority"
+kind = "domain"
+family = "model"
+upstream = "ProtectedRegion.priority"
+lane = "W1-C"
+status = "todo"
+weight = 4
+semantics = ["behaviour"]
+tests = []
+notes = "Integer priority, default 0; the `__global__` region is forced to i32::MIN whatever it stores."
+
+[[row]]
+id = "model.region.domains"
+kind = "domain"
+family = "model"
+upstream = "DefaultDomain / PlayerDomain / GroupDomain"
+lane = "W1-C"
+status = "todo"
+weight = 4
+semantics = ["behaviour"]
+tests = []
+notes = "Owners and members each hold names, UUIDs and group names; membership is a union; groups resolve through the permission engine."
+
+[[row]]
+id = "model.region.association"
+kind = "domain"
+family = "model"
+upstream = "Association + RegionOverlapAssociation / DelayedRegionOverlapAssociation"
+lane = "W1-C"
+status = "todo"
+weight = 4
+semantics = ["behaviour"]
+tests = []
+notes = "OWNER/MEMBER/NON_MEMBER for one region; the overlap association answers OWNER or NON_MEMBER for a whole set, honouring useMaxPriorityAssociation and nonplayer-protection-domains."
+
+[[row]]
+id = "model.region.overlap"
+kind = "domain"
+family = "model"
+upstream = "getIntersectingRegions / intersects"
+lane = "W1-B"
+status = "todo"
+weight = 3
+semantics = ["behaviour"]
+tests = []
+notes = "Bounding-box reject first, then exact 2D polygon intersection; global and other non-physical regions are excluded from every result."
+
+[[row]]
+id = "index.core"
+kind = "domain"
+family = "index"
+upstream = "HashMapIndex + RemovalStrategy"
+lane = "W1-D"
+status = "todo"
+weight = 4
+semantics = ["behaviour"]
+tests = []
+notes = "Id-keyed map; UNREMOVE_CHILDREN clears children's parent, REMOVE_CHILDREN deletes the subtree; add/remove invalidates the query cache."
+
+[[row]]
+id = "index.spatial"
+kind = "domain"
+family = "index"
+upstream = "ChunkHashTable -> PriorityRTreeIndex -> HashMapIndex"
+lane = "W1-D"
+status = "todo"
+weight = 3
+semantics = ["behaviour"]
+tests = []
+notes = "Upstream default is a lazily built per-chunk cache over a priority-ordered R-tree over the id map. Any structure is parity if `applyContaining`/`applyIntersecting` return identical sets; document the chosen structure and its worst-case bounds."
+
+[[row]]
+id = "index.cache"
+kind = "domain"
+family = "index"
+upstream = "QueryCache + QueryOption"
+lane = "W2-B"
+status = "todo"
+weight = 3
+semantics = ["behaviour"]
+tests = []
+notes = "Per-block-position cache keyed by (world, x, y, z) holding NONE/SORT/COMPUTE_PARENTS variants, invalidated wholesale on any region change."
+
+[[row]]
+id = "resolve.ordering"
+kind = "domain"
+family = "resolve"
+upstream = "NormativeOrders"
+lane = "W1-C"
+status = "todo"
+weight = 5
+semantics = ["behaviour"]
+tests = []
+notes = "Stable sort by descending priority with children before parents at equal priority. Every flag query depends on this list being exact."
+
+[[row]]
+id = "resolve.membership"
+kind = "domain"
+family = "resolve"
+upstream = "FlagValueCalculator.getMembership"
+lane = "W2-A"
+status = "todo"
+weight = 4
+semantics = ["behaviour"]
+tests = []
+notes = "NO_REGIONS / SUCCESS / FAIL over counted regions; PASSTHROUGH=ALLOW skips one; once a counted region raises minimumPriority, lower-priority regions are skipped."
+
+[[row]]
+id = "resolve.state"
+kind = "domain"
+family = "resolve"
+upstream = "StateFlag.combine / test / allowOrNone / denyToNone"
+lane = "W2-A"
+status = "todo"
+weight = 5
+semantics = ["behaviour"]
+tests = []
+notes = "DENY beats ALLOW beats NONE(null); multi-flag queries fold left to right and stop early at DENY."
+
+[[row]]
+id = "resolve.value"
+kind = "domain"
+family = "resolve"
+upstream = "FlagValueCalculator.queryAllValues / getEffectiveFlagOf"
+lane = "W2-A"
+status = "todo"
+weight = 5
+semantics = ["behaviour"]
+tests = []
+notes = "minimumPriority cutoff, ignoredParents, region-group filtering against the subject association, parent walk, membership-as-default, implicit-with-membership, global-region special cases."
+
+[[row]]
+id = "resolve.build"
+kind = "domain"
+family = "resolve"
+upstream = "BuildFlag + RegionQuery.testBuild"
+lane = "W2-A"
+status = "todo"
+weight = 5
+semantics = ["behaviour"]
+tests = []
+notes = "BUILD is implicit on every non-passthrough region, cannot be ALLOWed on the global region, requires a subject, and is overridden by (never overriding) the extra flags of testBuild."
+
+[[row]]
+id = "query.set"
+kind = "domain"
+family = "query"
+upstream = "ApplicableRegionSet / RegionResultSet / PermissiveRegionSet / FailedLoadRegionSet"
+lane = "W2-B"
+status = "todo"
+weight = 4
+semantics = ["behaviour"]
+tests = []
+notes = "An empty wilderness set still answers flags from defaults; a failed load returns a deny-everything virtual set; a disabled region system returns an allow-everything one. `isVirtual` is observable."
+
+[[row]]
+id = "query.region-query"
+kind = "domain"
+family = "query"
+upstream = "RegionQuery"
+lane = "W2-B"
+status = "todo"
+weight = 5
+semantics = ["behaviour"]
+tests = []
+notes = "testState / testBuild / queryState / queryValue / queryMapValue / queryAllValues over a location with an optional subject; bypass is deliberately not checked here."
+
+[[row]]
+id = "query.map-flag"
+kind = "domain"
+family = "query"
+upstream = "MapFlag + queryMapValue"
+lane = "W2-A"
+status = "todo"
+weight = 2
+semantics = ["behaviour"]
+tests = []
+notes = "Keyed sub-values with a fallback flag and a value-flag conflict strategy; the parent walk uses the seen-regions association."
+
+[[row]]
+id = "query.consistency"
+kind = "domain"
+family = "query"
+upstream = "RegionManager.getApplicableRegions + QueryOption"
+lane = "W2-B"
+status = "todo"
+weight = 3
+semantics = ["behaviour"]
+tests = []
+notes = "NONE / SORT / COMPUTE_PARENTS must agree, including the cache-sharing shortcuts, and parents added by COMPUTE_PARENTS must not change any answer."
+
+[[row]]
+id = "manager.lifecycle"
+kind = "domain"
+family = "manager"
+upstream = "RegionManager add/remove/load/save/saveChanges"
+lane = "W2-C"
+status = "todo"
+weight = 4
+semantics = ["behaviour"]
+tests = []
+notes = "Dirty tracking, background save with failure reporting, chunk load/unload hooks, and the `/rg load|save` entry points."
+
+[[row]]
+id = "session.engine"
+kind = "domain"
+family = "session"
+upstream = "AbstractSessionManager + Session + MoveType"
+lane = "W2-D"
+status = "todo"
+weight = 3
+semantics = ["behaviour"]
+tests = []
+notes = "Per-player session with ordered handlers, 20-tick run delay, 10 s lifetime, bypass cache, reset on quit; move types decide cancellability and teleport semantics."
+
+[[row]]
+id = "session.handlers"
+kind = "domain"
+family = "session"
+upstream = "14 default handlers, fixed order"
+lane = "W2-D"
+status = "todo"
+weight = 3
+semantics = ["behaviour"]
+tests = []
+notes = "heal, feed, notify-enter, notify-exit, entry, exit, farewell, greeting, game-mode, invincibility, time-lock, weather-lock, god, water-breathing, in exactly this registration order."
+
+[[row]]
+id = "permission.model"
+kind = "domain"
+family = "permission"
+upstream = "RegionPermissionModel"
+lane = "W2-E"
+status = "todo"
+weight = 4
+semantics = ["behaviour"]
+tests = []
+notes = "may* predicates, the `.own.<id>` / `.member.<id>` id patterns, the non-player bypass, and the flag-specific `flag.flags.<flag>.<value>` nodes."
+
+[[row]]
+id = "store.roundtrip"
+kind = "domain"
+family = "store"
+upstream = "YamlRegionFile / DirectoryYamlDriver"
+lane = "W1-F"
+status = "todo"
+weight = 4
+semantics = ["behaviour"]
+tests = []
+notes = "Per-world `regions.yml` with `regions.<id>.{type,min,max,min-y,max-y,points,priority,flags,owners,members,parent}`. Import and export must be lossless, including unknown keys."
+
+[[row]]
+id = "store.sql"
+kind = "domain"
+family = "store"
+upstream = "SQLDriver / SQLRegionDatabase"
+lane = "W5-A"
+status = "out-of-scope"
+weight = 1
+semantics = ["behaviour"]
+tests = []
+notes = "Upstream ships MySQL/MariaDB/SQLite stores. Sunrise will refuse `/rg migratedb <sql>` with a clear message instead of silently downgrading."
+
+[[row]]
+id = "store.migrations"
+kind = "domain"
+family = "store"
+upstream = "UUIDMigration / WorldHeightMigration / DriverMigration"
+lane = "W5-A"
+status = "todo"
+weight = 2
+semantics = ["behaviour"]
+tests = []
+notes = "Name-to-UUID domain rewrite, Y-bound clamping after a world-height change, and driver moves reachable from `/rg migrate*`."
+
+[[row]]
+id = "protection.attribution"
+kind = "domain"
+family = "protection"
+upstream = "Cause + DelegateEvents + whitelist"
+lane = "W4-A"
+status = "todo"
+weight = 5
+semantics = ["behaviour"]
+tests = []
+notes = "Every action is attributed to a root cause (player, entity, block, explosion, redstone); whitelisted causes skip region checks entirely; the attribution table is the contract the other protection lanes use."
+
+[[row]]
+id = "protection.events.block"
+kind = "domain"
+family = "protection"
+upstream = "BreakBlockEvent / PlaceBlockEvent / UseBlockEvent / UseItemEvent"
+lane = "W4-A"
+status = "todo"
+weight = 5
+semantics = ["behaviour"]
+tests = []
+notes = "Block break, place, right-click use, buckets, dispensers, inventory moves: the flag sets each action tests (fire adds LIGHTER/FIRE_SPREAD, TNT adds TNT, frosted ice adds FROSTED_ICE_FORM) and the message each denial prints."
+
+[[row]]
+id = "protection.events.entity"
+kind = "domain"
+family = "protection"
+upstream = "SpawnEntityEvent / DestroyEntityEvent / UseEntityEvent / DamageEntityEvent"
+lane = "W4-B"
+status = "todo"
+weight = 5
+semantics = ["behaviour"]
+tests = []
+notes = "Entity spawn, destroy, interact, damage, mount and dismount, shearing, leashing, item pickup/drop, PvP and taming, each to its flag set."
+
+[[row]]
+id = "protection.events.environment"
+kind = "domain"
+family = "protection"
+upstream = "WorldGuardBlockListener / WorldRulesListener / WorldGuardWeatherListener"
+lane = "W4-C"
+status = "todo"
+weight = 4
+semantics = ["behaviour"]
+tests = []
+notes = "Natural and ambient changes: fire spread, growth, flow, melt/form, leaf decay, pistons, explosions and weather, with the cause that makes each one a region check rather than a world rule."
+
+[[row]]
+id = "protection.events.player-state"
+kind = "domain"
+family = "protection"
+upstream = "InvincibilityListener / PlayerMoveListener / PlayerModesListener"
+lane = "W4-B"
+status = "todo"
+weight = 3
+semantics = ["behaviour"]
+tests = []
+notes = "Damage gating, entry/exit evaluation on move, EnderPearl and chorus teleports, and gamemode restoration."
+
+[[row]]
+id = "protection.events.chat-command"
+kind = "domain"
+family = "protection"
+upstream = "Chat/command flags + BlacklistListener command gating"
+lane = "W4-E"
+status = "todo"
+weight = 3
+semantics = ["behaviour"]
+tests = []
+notes = "send-chat / receive-chat, blocked-cmds / allowed-cmds with argument-prefix matching, and deny-message formatting."
+
+[[row]]
+id = "integration.worldedit"
+kind = "domain"
+family = "integration"
+upstream = "WorldEditRegionConverter + region wand"
+lane = "W4-D"
+status = "platform"
+weight = 4
+semantics = ["behaviour"]
+tests = []
+notes = "`define`/`redefine` read the actor's selection (cuboid or poly2d only), `select` writes one back, and the configured wand item selects corners. Sunrise side of the seam is `ProtectionCheck` in sunrise-worldedit."
+
+[[row]]
+id = "integration.permissions"
+kind = "domain"
+family = "integration"
+upstream = "PermissionModel + worldguard.region.bypass.<world>"
+lane = "W4-D"
+status = "platform"
+weight = 4
+semantics = ["behaviour"]
+tests = []
+notes = "Checks go through sunrise-permissions `PermissionSubject::has_permission_in`; bypass is session state that must be server-authoritative and never client-trusted."
+
+[[row]]
+id = "integration.regions-context"
+kind = "domain"
+family = "integration"
+upstream = "luckperms-worldguard region contexts"
+lane = "W4-D"
+status = "platform"
+weight = 2
+semantics = ["behaviour"]
+tests = []
+notes = "Region and region-owner contexts registered as a sunrise-permissions `ContextCalculator`, so permission rules can key on them without a Bukkit permission plugin."
+
+[[row]]
+id = "integration.spawn-protection"
+kind = "domain"
+family = "integration"
+upstream = "WorldGuardPlatform.getSpawnProtection"
+lane = "W4-D"
+status = "platform"
+weight = 2
+semantics = ["behaviour"]
+tests = []
+notes = "Sunrise reads vanilla spawn protection from the level, warns about it on define, and never lets a region override it."
+
+[[row]]
+id = "integration.blacklist"
+kind = "domain"
+family = "integration"
+upstream = "BlacklistListener + blacklist.yml"
+lane = "W5-B"
+status = "todo"
+weight = 2
+semantics = ["behaviour"]
+tests = []
+notes = "Per-world item/block/entity/command blacklist with deny/log/kick/ban actions and message overrides; independent of regions."
+
+[[row]]
+id = "integration.chest-protection"
+kind = "domain"
+family = "integration"
+upstream = "ChestProtectionListener + sign chest locking"
+lane = "W5-B"
+status = "todo"
+weight = 1
+semantics = ["behaviour"]
+tests = []
+notes = "`[Private]` / `[More Users]` sign locking. Legacy Bukkit behaviour; decide explicitly whether to keep it."
+
+[[row]]
+id = "config.world"
+kind = "domain"
+family = "config"
+upstream = "WorldConfiguration + BukkitWorldConfiguration"
+lane = "W1-E"
+status = "todo"
+weight = 4
+semantics = ["behaviour"]
+tests = []
+notes = "122 world-level switches (fire, explosions, damage, growth, weather, spawning, claims, limits, messages) plus inheritance from the global config. Parity is per key, not one blob."
+
+[[row]]
+id = "docs.reference"
+kind = "domain"
+family = "docs"
+upstream = "upstream command and flag reference"
+lane = "W5-D"
+status = "todo"
+weight = 1
+semantics = ["behaviour"]
+tests = []
+notes = "Usage text, aliases, permission node and flag list published for players and operators; `/rg` help is the only discovery path in game."

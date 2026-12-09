@@ -1,0 +1,18 @@
+[package]
+name = "sunrise-worldguard"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "PolyForm-Shield-1.0.0"
+description = "A first-party, WorldGuard-parity region protection engine for Sunrise servers"
+publish = false
+
+[dependencies]
+glam = { version = "0.30", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+
+[lints.clippy]
+too_many_arguments = "allow"
+type_complexity = "allow"
+needless_range_loop = "allow"
+large_enum_variant = "allow"
