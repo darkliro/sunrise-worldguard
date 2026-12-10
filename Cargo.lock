@@ -60,11 +60,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "sunrise-plugin-sdk"
+version = "3.3.0"
+
+[[package]]
 name = "sunrise-worldguard"
 version = "0.1.0"
 dependencies = [
  "glam",
  "serde",
+ "sunrise-plugin-sdk",
 ]
 
 [[package]]

@@ -31,6 +31,7 @@ pub mod query;
 pub mod query_impl;
 pub mod region;
 pub mod resolve;
+pub mod sdk_plugin;
 pub mod session;
 pub mod store;
 
@@ -41,3 +42,4 @@ pub use geom::{Aabb, BlockPos, IVec2, chunk_of};
 pub use ids::{RegionId, WorldId};
 pub use query::ApplicableRegionSet;
 pub use region::{Domains, Region, Shape};
+pub use sdk_plugin::WorldGuardPlugin;
