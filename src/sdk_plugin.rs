@@ -1,14 +1,16 @@
 //! `sunrise-plugin-sdk` v3.3.0 plugin surface for the WorldGuard engine.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 use sunrise_plugin_sdk::actor::{CommandActor, MessageSink};
 use sunrise_plugin_sdk::brigadier::ArgumentType;
 use sunrise_plugin_sdk::command::{ArgSpec, CommandSpec};
-use sunrise_plugin_sdk::error::SdkResult;
-use sunrise_plugin_sdk::event::EventPriority;
-use sunrise_plugin_sdk::events::block::{BlockBreakEvent, BlockPlaceEvent};
+use sunrise_plugin_sdk::error::{SdkError, SdkResult};
+use sunrise_plugin_sdk::event::{Cancellable, EventPriority};
+use sunrise_plugin_sdk::events::block::{BlockBreakEvent, BlockExplodeEvent, BlockPlaceEvent};
+use sunrise_plugin_sdk::events::entity::EntityDamageByEntityEvent;
+use sunrise_plugin_sdk::events::player::{InteractAction, PlayerInteractEvent};
 use sunrise_plugin_sdk::identity::PlayerId;
 use sunrise_plugin_sdk::manager::{Plugin, PluginContext};
 use sunrise_plugin_sdk::permission::PermissionProvider;
@@ -19,7 +21,7 @@ use sunrise_plugin_sdk::spatial::{BlockPos as SdkBlockPos, Location as SdkLocati
 use crate::command::{CommandHost, lifecycle};
 use crate::config::WorldConfig;
 use crate::error::{Error, Result};
-use crate::flag::{self, ParseContext, RegionGroup};
+use crate::flag::{self, ParseContext, RegionGroup, State};
 use crate::geom::BlockPos;
 use crate::ids::{RegionId, WorldId};
 use crate::index::RemovalStrategy;
@@ -28,7 +30,7 @@ use crate::permission::{PermissionLens, RegionPermissionModel, may_bypass, membe
 use crate::query::ApplicableRegionSet;
 use crate::region::{Region, Shape};
 use crate::resolve::{PlayerSubject, build_allows};
-use crate::store::RegionStore;
+use crate::store::{RegionStore, yaml::YamlStore};
 
 pub const PLUGIN_NAME: &str = "sunrise-worldguard";
 pub const WORLDEDIT_SOFT_DEPENDENCY: &str = "sunrise-worldedit";
@@ -37,6 +39,12 @@ const DEFAULT_WORLD: &str = "minecraft:overworld";
 const BUILD_FLAG: &str = "build";
 const BLOCK_BREAK_FLAG: &str = "block-break";
 const BLOCK_PLACE_FLAG: &str = "block-place";
+const USE_FLAG: &str = "use";
+const INTERACT_FLAG: &str = "interact";
+const PVP_FLAG: &str = "pvp";
+const TNT_FLAG: &str = "tnt";
+const OTHER_EXPLOSION_FLAG: &str = "other-explosion";
+const EXPLOSION_FLAGS: [&str; 2] = [TNT_FLAG, OTHER_EXPLOSION_FLAG];
 
 /// Shared region engine exposed to other plugins through the service registry.
 #[derive(Clone, Default)]
@@ -71,11 +79,49 @@ impl WorldGuardService {
             .collect()
     }
 
-    /// Install the sender's WorldEdit selection for `world`.
-    pub fn set_selection(&self, world: WorldId, shape: Shape) {
+    /// Install the selection `player` uses for `/rg define`; `None` is the console.
+    pub fn set_selection(&self, player: Option<PlayerId>, world: WorldId, shape: Shape) {
         let mut state = self.lock();
-        state.world = Some(world);
-        state.selection = Some(shape);
+        state.world = Some(world.clone());
+        let selection = Selection { world, shape };
+        match player {
+            Some(player) => {
+                state.selections.insert(player, selection);
+            }
+            None => state.console_selection = Some(selection),
+        }
+    }
+
+    /// The selection `player` holds for `world`, if any.
+    pub fn selection(&self, player: Option<PlayerId>, world: &WorldId) -> Option<Shape> {
+        let state = self.lock();
+        match player {
+            Some(player) => state
+                .selections
+                .get(&player)
+                .filter(|selection| &selection.world == world)
+                .map(|selection| selection.shape.clone()),
+            None => state
+                .console_selection
+                .as_ref()
+                .filter(|selection| &selection.world == world)
+                .map(|selection| selection.shape.clone()),
+        }
+    }
+
+    /// Set whether `player` bypasses protection for this session.
+    pub fn set_bypass(&self, player: PlayerId, enabled: bool) {
+        let mut state = self.lock();
+        if enabled {
+            state.bypass.insert(player);
+        } else {
+            state.bypass.remove(&player);
+        }
+    }
+
+    /// Whether `player` is bypassing protection for this session.
+    pub fn is_bypassing(&self, player: PlayerId) -> bool {
+        self.lock().bypass.contains(&player)
     }
 
     /// Whether `subject` may change the block at `pos`, folding BUILD with one
@@ -88,7 +134,7 @@ impl WorldGuardService {
         action_flag: &str,
     ) -> bool {
         let mut state = self.lock();
-        if state.bypass || may_bypass(subject, world) {
+        if state.bypasses(subject) || may_bypass(subject, world) {
             return true;
         }
         let member = member_of(subject);
@@ -99,15 +145,58 @@ impl WorldGuardService {
         let action = set.query_state(Some(&player), action_flag);
         build_allows(build, action)
     }
+
+    /// Whether `subject` may interact with the block at `pos`, honouring both
+    /// the `use` and `interact` flags.
+    pub fn allows_interaction(
+        &self,
+        subject: &dyn PermissionLens,
+        world: &WorldId,
+        pos: BlockPos,
+    ) -> bool {
+        let mut state = self.lock();
+        if state.bypasses(subject) || may_bypass(subject, world) {
+            return true;
+        }
+        let member = member_of(subject);
+        let player = PlayerSubject(&member);
+        let set = state.manager(world).applicable(pos);
+        flags_allow(&*set, Some(&player), &[USE_FLAG, INTERACT_FLAG])
+    }
+
+    /// Whether the flags in `flags` all allow `pos` with no player subject.
+    pub fn allows_flags(&self, world: &WorldId, pos: BlockPos, flags: &[&str]) -> bool {
+        let mut state = self.lock();
+        let set = state.manager(world).applicable(pos);
+        flags_allow(&*set, None, flags)
+    }
+}
+
+fn flags_allow(
+    set: &dyn ApplicableRegionSet,
+    subject: Option<&dyn crate::query::Subject>,
+    flags: &[&str],
+) -> bool {
+    flags
+        .iter()
+        .all(|flag| set.query_state(subject, flag).is_none_or(State::is_allow))
+}
+
+#[derive(Clone)]
+struct Selection {
+    world: WorldId,
+    shape: Shape,
 }
 
 #[derive(Default)]
 struct WorldGuardState {
-    store: MemoryStore,
-    managers: BTreeMap<WorldId, RegionManager<MemoryStore>>,
+    store: PluginStore,
+    managers: BTreeMap<WorldId, RegionManager<PluginStore>>,
+    loaded: HashSet<WorldId>,
     world: Option<WorldId>,
-    selection: Option<Shape>,
-    bypass: bool,
+    console_selection: Option<Selection>,
+    selections: HashMap<PlayerId, Selection>,
+    bypass: HashSet<PlayerId>,
     told: Vec<String>,
 }
 
@@ -118,15 +207,86 @@ impl WorldGuardState {
             .unwrap_or_else(|| WorldId::new(DEFAULT_WORLD))
     }
 
-    fn manager(&mut self, world: &WorldId) -> &mut RegionManager<MemoryStore> {
+    fn manager(&mut self, world: &WorldId) -> &mut RegionManager<PluginStore> {
         let store = self.store.clone();
         self.managers
             .entry(world.clone())
             .or_insert_with(|| RegionManager::new(world.clone(), store))
     }
+
+    fn attach_store(&mut self, store: PluginStore) {
+        self.store = store;
+        self.managers.clear();
+        self.loaded.clear();
+    }
+
+    fn load_world(&mut self, world: &WorldId) -> Result<()> {
+        if self.loaded.contains(world) {
+            return Ok(());
+        }
+        self.manager(world).load()?;
+        self.loaded.insert(world.clone());
+        Ok(())
+    }
+
+    fn bypasses(&self, subject: &dyn PermissionLens) -> bool {
+        subject
+            .unique_id()
+            .is_some_and(|raw| self.bypass.contains(&PlayerId::new(raw)))
+    }
+
+    fn save_all(&mut self) -> Result<()> {
+        let mut failure: Option<Error> = None;
+        for manager in self.managers.values_mut() {
+            if let Err(error) = manager.save_if_dirty() {
+                failure.get_or_insert(error);
+            }
+        }
+        match failure {
+            Some(error) => Err(error),
+            None => Ok(()),
+        }
+    }
 }
 
-/// In-memory region store; persistence is the game side's responsibility.
+/// Region store chosen at enable time: in-memory before the plugin is wired,
+/// the plugin data directory afterwards.
+#[derive(Clone)]
+enum PluginStore {
+    Memory(MemoryStore),
+    Yaml(YamlStore),
+}
+
+impl Default for PluginStore {
+    fn default() -> Self {
+        Self::Memory(MemoryStore::default())
+    }
+}
+
+impl RegionStore for PluginStore {
+    fn name(&self) -> &str {
+        match self {
+            Self::Memory(store) => store.name(),
+            Self::Yaml(store) => store.name(),
+        }
+    }
+
+    fn load(&self, world: &WorldId) -> Result<Vec<Region>> {
+        match self {
+            Self::Memory(store) => store.load(world),
+            Self::Yaml(store) => store.load(world),
+        }
+    }
+
+    fn save(&self, world: &WorldId, regions: &[Region]) -> Result<()> {
+        match self {
+            Self::Memory(store) => store.save(world, regions),
+            Self::Yaml(store) => store.save(world, regions),
+        }
+    }
+}
+
+/// In-memory region store used before the plugin data directory is attached.
 #[derive(Clone, Default)]
 struct MemoryStore {
     worlds: Arc<Mutex<BTreeMap<WorldId, Vec<Region>>>>,
@@ -188,6 +348,35 @@ impl Plugin for WorldGuardPlugin {
     }
 
     fn on_enable(&mut self, ctx: &mut PluginContext<'_>) -> SdkResult<()> {
+        let data_dir = ctx.data_dir();
+        let mut worlds: Vec<WorldId> = ctx
+            .server()
+            .world_ids()
+            .into_iter()
+            .map(|world| WorldId::new(world.as_str()))
+            .collect();
+        let default_world = WorldId::new(DEFAULT_WORLD);
+        if !worlds.contains(&default_world) {
+            worlds.push(default_world);
+        }
+
+        let mut failures: Vec<String> = Vec::new();
+        {
+            let mut state = self.service.lock();
+            state.attach_store(PluginStore::Yaml(YamlStore::new(data_dir)));
+            for world in &worlds {
+                if let Err(error) = state.load_world(world) {
+                    failures.push(format!("{}: {error}", world.as_str()));
+                }
+            }
+        }
+        for failure in &failures {
+            ctx.logger().error(
+                PLUGIN_NAME,
+                &format!("failed to load regions for {failure}"),
+            );
+        }
+
         ctx.register_service(Arc::new(self.service.clone()))?;
 
         let command_service = self.service.clone();
@@ -240,18 +429,114 @@ impl Plugin for WorldGuardPlugin {
             },
         );
 
+        let interact_service = self.service.clone();
+        ctx.subscribe_cancellable::<PlayerInteractEvent>(
+            EventPriority::High,
+            true,
+            move |event, server| {
+                if !matches!(
+                    event.action,
+                    InteractAction::RightClickBlock | InteractAction::Physical
+                ) {
+                    return;
+                }
+                let Some(clicked) = event.clicked_block else {
+                    return;
+                };
+                let lens = event_lens(server, event.player);
+                let world = WorldId::new(event.world.as_str());
+                let pos = block_pos(clicked);
+                if !interact_service.allows_interaction(&lens, &world, pos) {
+                    event.set_cancelled(true);
+                }
+            },
+        );
+
+        let pvp_service = self.service.clone();
+        ctx.subscribe_cancellable::<EntityDamageByEntityEvent>(
+            EventPriority::High,
+            true,
+            move |event, server| {
+                // The event carries no world of its own, so the damage location
+                // stands in for both the world and the checked position.
+                let Some(location) = event.source.damage_location().cloned() else {
+                    return;
+                };
+                if !is_player_entity(server, &location.world, event.damager_id)
+                    || !is_player_entity(server, &location.world, event.entity_id)
+                {
+                    return;
+                }
+                let world = WorldId::new(location.world.as_str());
+                let pos = BlockPos::new(
+                    location.x.floor() as i32,
+                    location.y.floor() as i32,
+                    location.z.floor() as i32,
+                );
+                if !pvp_service.allows_flags(&world, pos, &[PVP_FLAG]) {
+                    event.cancelled = true;
+                }
+            },
+        );
+
+        let explosion_service = self.service.clone();
+        ctx.subscribe_cancellable::<BlockExplodeEvent>(
+            EventPriority::High,
+            false,
+            move |event, _server| {
+                if event.cancelled {
+                    return;
+                }
+                let world = WorldId::new(event.world.as_str());
+                let pos = block_pos(event.pos);
+                if !explosion_service.allows_flags(&world, pos, &EXPLOSION_FLAGS) {
+                    event.cancelled = true;
+                }
+            },
+        );
+
         Ok(())
     }
 
     fn on_disable(&mut self, _ctx: &mut PluginContext<'_>) -> SdkResult<()> {
         let mut state = self.service.lock();
+        let saved = state.save_all();
         state.managers.clear();
+        state.loaded.clear();
         state.world = None;
-        state.selection = None;
-        state.bypass = false;
+        state.console_selection = None;
+        state.selections.clear();
+        state.bypass.clear();
         state.told.clear();
-        state.store = MemoryStore::default();
-        Ok(())
+        state.store = PluginStore::default();
+        saved.map_err(|error| SdkError::PluginError(error.to_string()))
+    }
+}
+
+fn block_pos(pos: SdkBlockPos) -> BlockPos {
+    BlockPos::new(pos.x, pos.y, pos.z)
+}
+
+fn is_player_entity(
+    server: &mut dyn ServerContext,
+    world: &sunrise_plugin_sdk::identity::WorldId,
+    entity: sunrise_plugin_sdk::entity::EntityId,
+) -> bool {
+    let mut player = false;
+    server.with_world(world, &mut |view| {
+        view.with_entity(entity, &mut |entity| {
+            let kind = entity.kind();
+            player = kind.namespace() == "minecraft" && kind.key() == "player";
+        });
+    });
+    player
+}
+
+fn event_lens<'a>(server: &'a dyn ServerContext, player: PlayerId) -> EventLens<'a> {
+    EventLens {
+        player,
+        name: online_name(server, player),
+        permissions: server.permissions(),
     }
 }
 
@@ -264,12 +549,7 @@ fn enforce(
     action_flag: &str,
     cancelled: &mut bool,
 ) {
-    let name = online_name(server, player);
-    let lens = EventLens {
-        player,
-        name,
-        permissions: server.permissions(),
-    };
+    let lens = event_lens(server, player);
     let world = WorldId::new(world.as_str());
     let pos = BlockPos::new(pos.x, pos.y, pos.z);
     if !service.allows_block_change(&lens, &world, pos, action_flag) {
@@ -354,6 +634,16 @@ impl SdkCommandHost<'_> {
             permissions: self.server.permissions(),
         }
     }
+
+    fn selection_key(&self) -> Option<PlayerId> {
+        self.actor.player_id()
+    }
+
+    fn save_current(&mut self) -> Result<()> {
+        let world = self.world.clone();
+        self.state.manager(&world).save_if_dirty()?;
+        Ok(())
+    }
 }
 
 struct ActorLens<'a> {
@@ -412,7 +702,7 @@ impl CommandHost for SdkCommandHost<'_> {
             return Err(Error::Usage(format!("No world named '{name}'")));
         }
         self.world = WorldId::new(name);
-        self.state.manager(&self.world);
+        self.state.load_world(&self.world)?;
         self.state.world = Some(self.world.clone());
         Ok(())
     }
@@ -493,12 +783,14 @@ impl CommandHost for SdkCommandHost<'_> {
 
     fn add_region(&mut self, region: Region) -> Result<()> {
         let world = self.world.clone();
-        self.state.manager(&world).add(region)
+        self.state.manager(&world).add(region)?;
+        self.save_current()
     }
 
     fn update_region(&mut self, region: Region) -> Result<()> {
         let world = self.world.clone();
-        self.state.manager(&world).add(region)
+        self.state.manager(&world).add(region)?;
+        self.save_current()
     }
 
     fn remove_region(&mut self, id: &str, unload_children: bool) -> Result<Vec<Region>> {
@@ -508,7 +800,9 @@ impl CommandHost for SdkCommandHost<'_> {
             RemovalStrategy::RemoveChildren
         };
         let world = self.world.clone();
-        self.state.manager(&world).remove(id, strategy)
+        let removed = self.state.manager(&world).remove(id, strategy)?;
+        self.save_current()?;
+        Ok(removed)
     }
 
     fn set_flag(
@@ -567,12 +861,14 @@ impl CommandHost for SdkCommandHost<'_> {
 
     fn set_priority(&mut self, id: &str, priority: i32) -> Result<()> {
         let world = self.world.clone();
-        self.state.manager(&world).set_priority(id, priority)
+        self.state.manager(&world).set_priority(id, priority)?;
+        self.save_current()
     }
 
     fn set_parent(&mut self, id: &str, parent: Option<&str>) -> Result<()> {
         let world = self.world.clone();
-        self.state.manager(&world).set_parent(id, parent)
+        self.state.manager(&world).set_parent(id, parent)?;
+        self.save_current()
     }
 
     fn add_domains(&mut self, id: &str, owners: bool, names: &[String]) -> Result<()> {
@@ -586,7 +882,8 @@ impl CommandHost for SdkCommandHost<'_> {
             for name in names {
                 domain.players.insert(name.to_ascii_lowercase());
             }
-        })
+        })?;
+        self.save_current()
     }
 
     fn remove_domains(&mut self, id: &str, owners: bool, names: &[String]) -> Result<()> {
@@ -600,7 +897,8 @@ impl CommandHost for SdkCommandHost<'_> {
             for name in names {
                 domain.players.remove(&name.to_ascii_lowercase());
             }
-        })
+        })?;
+        self.save_current()
     }
 
     fn query_at(&self, pos: BlockPos) -> Box<dyn ApplicableRegionSet + '_> {
@@ -613,11 +911,25 @@ impl CommandHost for SdkCommandHost<'_> {
     }
 
     fn selection(&self) -> Option<Shape> {
-        self.state.selection.clone()
+        let key = self.selection_key();
+        let selection = match key {
+            Some(player) => self.state.selections.get(&player),
+            None => self.state.console_selection.as_ref(),
+        }?;
+        (selection.world == self.world).then(|| selection.shape.clone())
     }
 
     fn set_selection(&mut self, shape: &Shape) -> Result<()> {
-        self.state.selection = Some(shape.clone());
+        let selection = Selection {
+            world: self.world.clone(),
+            shape: shape.clone(),
+        };
+        match self.selection_key() {
+            Some(player) => {
+                self.state.selections.insert(player, selection);
+            }
+            None => self.state.console_selection = Some(selection),
+        }
         Ok(())
     }
 
@@ -640,12 +952,23 @@ impl CommandHost for SdkCommandHost<'_> {
     }
 
     fn bypass(&self) -> bool {
-        self.state.bypass
+        self.actor
+            .player_id()
+            .is_some_and(|player| self.state.bypass.contains(&player))
     }
 
     fn toggle_bypass(&mut self) -> Result<bool> {
-        self.state.bypass = !self.state.bypass;
-        Ok(self.state.bypass)
+        let player = self
+            .actor
+            .player_id()
+            .ok_or_else(|| Error::Usage("This command must be run by a player.".to_owned()))?;
+        let enabled = !self.state.bypass.contains(&player);
+        if enabled {
+            self.state.bypass.insert(player);
+        } else {
+            self.state.bypass.remove(&player);
+        }
+        Ok(enabled)
     }
 
     fn load(&mut self) -> Result<()> {
