@@ -1,4 +1,4 @@
-//! `sunrise-plugin-sdk` v3.3.0 plugin surface for the WorldGuard engine.
+//! `sunrise-plugin-sdk` v3.5.0 plugin surface for the WorldGuard engine.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
@@ -14,7 +14,7 @@ use sunrise_plugin_sdk::events::player::{InteractAction, PlayerInteractEvent};
 use sunrise_plugin_sdk::identity::PlayerId;
 use sunrise_plugin_sdk::manager::{Plugin, PluginContext};
 use sunrise_plugin_sdk::permission::PermissionProvider;
-use sunrise_plugin_sdk::plugin::{CommandResult, PluginMeta};
+use sunrise_plugin_sdk::plugin::{ApiVersion, CommandResult, PluginMeta};
 use sunrise_plugin_sdk::server::ServerContext;
 use sunrise_plugin_sdk::spatial::{BlockPos as SdkBlockPos, Location as SdkLocation};
 
@@ -329,7 +329,8 @@ impl Default for WorldGuardPlugin {
 
 impl WorldGuardPlugin {
     pub fn new() -> Self {
-        let mut meta = PluginMeta::new(PLUGIN_NAME, env!("CARGO_PKG_VERSION"));
+        let mut meta = PluginMeta::new(PLUGIN_NAME, env!("CARGO_PKG_VERSION"))
+            .with_api_version(ApiVersion::new(3, 5));
         meta.soft_depends.push(WORLDEDIT_SOFT_DEPENDENCY.to_owned());
         Self {
             meta,
