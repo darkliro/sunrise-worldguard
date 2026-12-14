@@ -1,4 +1,4 @@
-//! `sunrise-plugin-sdk` v4.1.0 plugin surface for the WorldGuard engine.
+//! `sunrise-plugin-sdk` v5.0.0 plugin surface for the WorldGuard engine.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
@@ -330,7 +330,7 @@ impl Default for WorldGuardPlugin {
 impl WorldGuardPlugin {
     pub fn new() -> Self {
         let mut meta = PluginMeta::new(PLUGIN_NAME, env!("CARGO_PKG_VERSION"))
-            .with_api_version(ApiVersion::new(4, 1));
+            .with_api_version(ApiVersion::new(5, 0));
         meta.soft_depends.push(WORLDEDIT_SOFT_DEPENDENCY.to_owned());
         Self {
             meta,
@@ -998,6 +998,6 @@ mod tests {
     #[test]
     fn declares_api_4_1() {
         let plugin = WorldGuardPlugin::new();
-        assert_eq!(plugin.meta.api_version, Some(ApiVersion::new(4, 1)));
+        assert_eq!(plugin.meta.api_version, Some(ApiVersion::new(5, 0)));
     }
 }
