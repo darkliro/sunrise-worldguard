@@ -5,8 +5,8 @@
 //! same sets as a scan of every region, in descending priority order with a
 //! deterministic id tiebreak; the resolver applies child-before-parent on top.
 
-use std::cell::RefCell;
 use std::collections::BTreeMap;
+use std::sync::{PoisonError, RwLock};
 
 use crate::error::{Error, Result};
 use crate::geom::{Aabb, BlockPos};
@@ -17,7 +17,7 @@ use crate::region::{Region, Shape};
 /// Regions bucketed into a binary bounding-volume tree.
 pub struct SpatialIndex {
     regions: BTreeMap<RegionId, Region>,
-    tree: RefCell<Option<TreeNode>>,
+    tree: RwLock<Option<TreeNode>>,
 }
 
 impl SpatialIndex {
@@ -25,12 +25,15 @@ impl SpatialIndex {
     pub fn new() -> Self {
         Self {
             regions: BTreeMap::new(),
-            tree: RefCell::new(None),
+            tree: RwLock::new(None),
         }
     }
 
     fn invalidate(&mut self) {
-        *self.tree.get_mut() = None;
+        *self
+            .tree
+            .get_mut()
+            .unwrap_or_else(PoisonError::into_inner) = None;
     }
 
     fn sorted_ids(&self, ids: &mut [RegionId]) {
@@ -68,16 +71,23 @@ impl SpatialIndex {
     }
 
     fn with_tree<R>(&self, visit: impl FnOnce(Option<&TreeNode>) -> R) -> R {
-        if self.tree.borrow().is_none() {
+        {
+            let tree = self.tree.read().unwrap_or_else(PoisonError::into_inner);
+            if tree.is_some() {
+                return visit(tree.as_ref());
+            }
+        }
+
+        let mut tree = self.tree.write().unwrap_or_else(PoisonError::into_inner);
+        if tree.is_none() {
             let items: Vec<(RegionId, Aabb)> = self
                 .regions
                 .values()
                 .filter(|region| region.is_physical())
                 .filter_map(|region| region.bounds().map(|bounds| (region.id.clone(), bounds)))
                 .collect();
-            *self.tree.borrow_mut() = build_tree(items);
+            *tree = build_tree(items);
         }
-        let tree = self.tree.borrow();
         visit(tree.as_ref())
     }
 }

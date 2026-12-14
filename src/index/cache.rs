@@ -8,11 +8,11 @@
 //! [`crate::query_impl`].
 //!
 //! Invalidation is explicit: [`QueryCache::invalidate_all`] is called by the
-//! manager on every mutation that can change containment. The engine is
-//! single-threaded and tick-bounded, so a `RefCell` is enough.
+//! manager on every mutation that can change containment. The cache is reachable
+//! from any thread that shares the plugin, so a `RwLock` guards the map.
 
-use std::cell::RefCell;
 use std::collections::HashMap;
+use std::sync::{PoisonError, RwLock};
 
 use crate::geom::BlockPos;
 use crate::ids::{GLOBAL_REGION_ID, RegionId, WorldId};
@@ -78,7 +78,7 @@ impl CachedRegions {
 /// A wholesale-invalidated memo of contained regions.
 #[derive(Debug, Default)]
 pub struct QueryCache {
-    entries: RefCell<HashMap<CacheKey, CachedRegions>>,
+    entries: RwLock<HashMap<CacheKey, CachedRegions>>,
 }
 
 impl QueryCache {
@@ -104,23 +104,37 @@ impl QueryCache {
             z: pos.z,
         };
 
-        if let Some(hit) = self.entries.borrow().get(&key) {
+        if let Some(hit) = self
+            .entries
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(&key)
+        {
             return hit.clone();
         }
 
         let cached = CachedRegions::compute(index, pos);
-        self.entries.borrow_mut().insert(key, cached.clone());
+        self.entries
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(key, cached.clone());
         cached
     }
 
     /// Drop every entry. Called on any region mutation.
     pub fn invalidate_all(&self) {
-        self.entries.borrow_mut().clear();
+        self.entries
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clear();
     }
 
     /// The number of memoised positions, for tests and diagnostics.
     pub fn len(&self) -> usize {
-        self.entries.borrow().len()
+        self.entries
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .len()
     }
 
     /// Whether the cache holds nothing.

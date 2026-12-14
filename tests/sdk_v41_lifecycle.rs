@@ -1,4 +1,4 @@
-//! End-to-end lifecycle tests for `sunrise-worldguard` as an SDK v3.3.0 plugin.
+//! End-to-end lifecycle tests for `sunrise-worldguard` as an SDK v4.1.0 plugin.
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
