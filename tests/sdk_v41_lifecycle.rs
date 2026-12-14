@@ -352,6 +352,8 @@ fn damage_event(
     let location = Location::at(world.clone(), x, y, z);
     EntityDamageByEntityEvent {
         entity_id: victim,
+        world: world.clone(),
+        pos: BlockPos::new(x.floor() as i32, y.floor() as i32, z.floor() as i32),
         damager_id: damager,
         damage: 4.0,
         final_damage: 4.0,
