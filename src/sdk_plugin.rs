@@ -996,7 +996,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn declares_api_4_1() {
+    fn declares_api_5_0() {
         let plugin = WorldGuardPlugin::new();
         assert_eq!(plugin.meta.api_version, Some(ApiVersion::new(5, 0)));
     }
