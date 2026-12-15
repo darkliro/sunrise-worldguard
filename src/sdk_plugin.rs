@@ -11,12 +11,16 @@ use sunrise_plugin_sdk::event::{Cancellable, EventPriority};
 use sunrise_plugin_sdk::events::block::{BlockBreakEvent, BlockExplodeEvent, BlockPlaceEvent};
 use sunrise_plugin_sdk::events::entity::EntityDamageByEntityEvent;
 use sunrise_plugin_sdk::events::player::{InteractAction, PlayerInteractEvent};
-use sunrise_plugin_sdk::identity::PlayerId;
+use sunrise_plugin_sdk::effect::{EffectHost, EffectOwner};
+use sunrise_plugin_sdk::feedback::{Particle, Sound, SoundCategory};
+use sunrise_plugin_sdk::identity::{PlayerId, WorldId as SdkWorldId};
+use sunrise_plugin_sdk::pdc::NamespacedKey;
 use sunrise_plugin_sdk::manager::{Plugin, PluginContext};
 use sunrise_plugin_sdk::permission::PermissionProvider;
 use sunrise_plugin_sdk::plugin::{ApiVersion, CommandResult, PluginMeta};
 use sunrise_plugin_sdk::server::ServerContext;
 use sunrise_plugin_sdk::spatial::{BlockPos as SdkBlockPos, Location as SdkLocation};
+use sunrise_plugin_sdk::world::WorldUuid;
 
 use crate::command::{CommandHost, lifecycle};
 use crate::config::WorldConfig;
@@ -66,6 +70,11 @@ impl WorldGuardService {
     /// The world commands operate on when no `-w` is given.
     pub fn world(&self) -> WorldId {
         self.lock().current_world()
+    }
+
+    /// SDK 8.0 world UUID recorded when the plugin enabled, if the world is known.
+    pub fn world_uuid(&self, world: &WorldId) -> Option<WorldUuid> {
+        self.lock().world_uuids.get(world).copied()
     }
 
     /// Every region id in `world`, in manager order.
@@ -172,6 +181,26 @@ impl WorldGuardService {
     }
 }
 
+impl WorldGuardService {
+    fn emit_deny_feedback(
+        &self,
+        server: &mut dyn ServerContext,
+        player: PlayerId,
+        world: &SdkWorldId,
+        pos: BlockPos,
+    ) {
+        let owner = self.lock().effect_owner.clone();
+        let location = SdkLocation::at(
+            world.clone(),
+            f64::from(pos.x) + 0.5,
+            f64::from(pos.y) + 0.5,
+            f64::from(pos.z) + 0.5,
+        );
+        emit_deny_feedback_with(server.effect_host(), owner.as_ref(), player, &location);
+    }
+
+}
+
 fn flags_allow(
     set: &dyn ApplicableRegionSet,
     subject: Option<&dyn crate::query::Subject>,
@@ -198,6 +227,8 @@ struct WorldGuardState {
     selections: HashMap<PlayerId, Selection>,
     bypass: HashSet<PlayerId>,
     told: Vec<String>,
+    effect_owner: Option<EffectOwner>,
+    world_uuids: BTreeMap<WorldId, WorldUuid>,
 }
 
 impl WorldGuardState {
@@ -361,9 +392,29 @@ impl Plugin for WorldGuardPlugin {
             worlds.push(default_world);
         }
 
+        let mut world_uuids = BTreeMap::new();
+        for world in &worlds {
+            if let Ok(sdk_world) = SdkWorldId::new(world.as_str()) {
+                let mut uuid = None;
+                ctx.server()
+                    .with_world(&sdk_world, &mut |view| uuid = Some(view.uuid()));
+                world_uuids.insert(
+                    world.clone(),
+                    uuid.unwrap_or_else(|| WorldUuid::for_world_id(&sdk_world)),
+                );
+            }
+        }
+        let effect_owner = if ctx.server().effect_host().is_some() {
+            Some(ctx.effect_owner())
+        } else {
+            None
+        };
+
         let mut failures: Vec<String> = Vec::new();
         {
             let mut state = self.service.lock();
+            state.effect_owner = effect_owner;
+            state.world_uuids = world_uuids;
             state.attach_store(PluginStore::Yaml(YamlStore::new(data_dir)));
             for world in &worlds {
                 if let Err(error) = state.load_world(world) {
@@ -444,11 +495,15 @@ impl Plugin for WorldGuardPlugin {
                 let Some(clicked) = event.clicked_block else {
                     return;
                 };
-                let lens = event_lens(server, event.player);
                 let world = WorldId::new(event.world.as_str());
                 let pos = block_pos(clicked);
-                if !interact_service.allows_interaction(&lens, &world, pos) {
+                let allowed = {
+                    let lens = event_lens(server, event.player);
+                    interact_service.allows_interaction(&lens, &world, pos)
+                };
+                if !allowed {
                     event.set_cancelled(true);
+                    interact_service.emit_deny_feedback(server, event.player, &event.world, pos);
                 }
             },
         );
@@ -476,6 +531,14 @@ impl Plugin for WorldGuardPlugin {
                 );
                 if !pvp_service.allows_flags(&world, pos, &[PVP_FLAG]) {
                     event.cancelled = true;
+                    if let Some(player) = server.player_by_entity(event.damager_id) {
+                        pvp_service.emit_deny_feedback(
+                            server,
+                            player,
+                            &location.world,
+                            pos,
+                        );
+                    }
                 }
             },
         );
@@ -509,9 +572,44 @@ impl Plugin for WorldGuardPlugin {
         state.selections.clear();
         state.bypass.clear();
         state.told.clear();
+        state.effect_owner = None;
+        state.world_uuids.clear();
         state.store = PluginStore::default();
         saved.map_err(|error| SdkError::PluginError(error.to_string()))
     }
+}
+
+fn deny_particle() -> Particle {
+    Particle::new(
+        NamespacedKey::from_static("minecraft", "smoke"),
+        8,
+        0.2,
+        0.2,
+        0.2,
+        0.01,
+    )
+}
+
+fn deny_sound() -> Sound {
+    Sound {
+        key: NamespacedKey::from_static("minecraft", "entity.villager.no"),
+        category: SoundCategory::Master,
+        volume: 1.0,
+        pitch: 1.0,
+    }
+}
+
+fn emit_deny_feedback_with(
+    host: Option<&mut dyn EffectHost>,
+    owner: Option<&EffectOwner>,
+    player: PlayerId,
+    location: &SdkLocation,
+) {
+    let (Some(host), Some(owner)) = (host, owner) else {
+        return;
+    };
+    let _ = host.spawn_particle(owner, location, &deny_particle());
+    let _ = host.play_sound(owner, player, &deny_sound());
 }
 
 fn block_pos(pos: SdkBlockPos) -> BlockPos {
@@ -550,11 +648,15 @@ fn enforce(
     action_flag: &str,
     cancelled: &mut bool,
 ) {
-    let lens = event_lens(server, player);
-    let world = WorldId::new(world.as_str());
-    let pos = BlockPos::new(pos.x, pos.y, pos.z);
-    if !service.allows_block_change(&lens, &world, pos, action_flag) {
+    let region_world = WorldId::new(world.as_str());
+    let region_pos = BlockPos::new(pos.x, pos.y, pos.z);
+    let allowed = {
+        let lens = event_lens(server, player);
+        service.allows_block_change(&lens, &region_world, region_pos, action_flag)
+    };
+    if !allowed {
         *cancelled = true;
+        service.emit_deny_feedback(server, player, world, region_pos);
     }
 }
 
@@ -994,10 +1096,101 @@ impl CommandHost for SdkCommandHost<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sunrise_plugin_sdk::effect::{EffectEngine, EffectPacket};
+    use sunrise_plugin_sdk::live_host::LiveServerHost;
+    use sunrise_plugin_sdk::manager::{PluginManager, PluginState};
+    use sunrise_plugin_sdk::permission::MapPermissionProvider;
+    use sunrise_plugin_sdk::world::MockWorld;
 
     #[test]
     fn declares_api_5_0() {
         let plugin = WorldGuardPlugin::new();
         assert_eq!(plugin.meta.api_version, Some(ApiVersion::new(8, 0)));
+        let _boxed: Box<dyn Plugin> = Box::new(WorldGuardPlugin::new());
+    }
+
+    #[test]
+    fn deny_feedback_uses_effect_host_and_generation_owner() -> SdkResult<()> {
+        let mut host = LiveServerHost::new();
+        let owner = host.plugin_context(PLUGIN_NAME).effect_owner();
+        let world = SdkWorldId::new("minecraft:overworld")?;
+        let location = SdkLocation::at(world, 1.5, 64.5, 2.5);
+        let mut effects = EffectEngine::new();
+
+        emit_deny_feedback_with(Some(&mut effects), Some(&owner), PlayerId::new(7), &location);
+
+        let packets = effects.packets();
+        assert_eq!(packets.len(), 2);
+        assert!(matches!(packets[0], EffectPacket::Particle { .. }));
+        assert!(matches!(
+            &packets[1],
+            EffectPacket::Sound { player, .. } if *player == PlayerId::new(7)
+        ));
+        assert!(packets.iter().all(|packet| packet.owner() == PLUGIN_NAME));
+
+        assert_eq!(effects.cleanup_plugin_direct(PLUGIN_NAME), 2);
+        assert!(
+            EffectHost::play_sound(&mut effects, &owner, PlayerId::new(7), &deny_sound())
+                .is_err()
+        );
+        let reloaded = host.plugin_context(PLUGIN_NAME).effect_owner();
+        assert!(reloaded.generation() > owner.generation());
+        assert!(
+            EffectHost::play_sound(&mut effects, &reloaded, PlayerId::new(7), &deny_sound())
+                .is_ok()
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn deny_feedback_falls_back_when_effect_host_is_missing() {
+        let world = SdkWorldId::new("minecraft:overworld").unwrap();
+        let location = SdkLocation::at(world, 0.5, 64.5, 0.5);
+        emit_deny_feedback_with(None, None, PlayerId::new(1), &location);
+
+        let mut host = LiveServerHost::new();
+        assert!(host.effect_host().is_none());
+        let owner = host.plugin_context(PLUGIN_NAME).effect_owner();
+        emit_deny_feedback_with(None, Some(&owner), PlayerId::new(1), &location);
+    }
+
+    #[test]
+    fn plugin_records_world_uuid_and_clears_owner_on_disable() -> SdkResult<()> {
+        let world = SdkWorldId::new("minecraft:overworld")?;
+        let uuid = WorldUuid::new(0x1234_5678_9abc_def0_1234_5678_9abc_def0);
+        let data_dir = std::env::temp_dir().join(format!(
+            "sunrise-worldguard-sdk8-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&data_dir);
+        std::fs::create_dir_all(&data_dir).expect("create data dir");
+
+        let mut host = LiveServerHost::new();
+        host.server_mut().set_data_dir(data_dir.clone());
+        host.server_mut()
+            .set_permission_provider(Box::new(MapPermissionProvider::new()));
+        host.server_mut()
+            .add_world(MockWorld::new(world.clone()).with_uuid(uuid));
+
+        let mut manager = PluginManager::new();
+        manager.register(Box::new(WorldGuardPlugin::new()))?;
+        manager.enable_all(&mut host)?;
+        let service = host.services().require::<WorldGuardService>()?.clone();
+        assert_eq!(
+            service.world_uuid(&WorldId::new("minecraft:overworld")),
+            Some(uuid)
+        );
+        assert!(host.effect_host().is_none());
+
+        manager.disable_all(&mut host)?;
+        assert_eq!(
+            manager.state(PLUGIN_NAME),
+            Some(&PluginState::Disabled)
+        );
+        assert_eq!(service.world_uuid(&WorldId::new("minecraft:overworld")), None);
+        assert!(host.folia().folia_handle().is_empty());
+
+        let _ = std::fs::remove_dir_all(&data_dir);
+        Ok(())
     }
 }
