@@ -330,7 +330,7 @@ impl Default for WorldGuardPlugin {
 impl WorldGuardPlugin {
     pub fn new() -> Self {
         let mut meta = PluginMeta::new(PLUGIN_NAME, env!("CARGO_PKG_VERSION"))
-            .with_api_version(ApiVersion::new(7, 0));
+            .with_api_version(ApiVersion::new(8, 0));
         meta.soft_depends.push(WORLDEDIT_SOFT_DEPENDENCY.to_owned());
         Self {
             meta,
@@ -998,6 +998,6 @@ mod tests {
     #[test]
     fn declares_api_5_0() {
         let plugin = WorldGuardPlugin::new();
-        assert_eq!(plugin.meta.api_version, Some(ApiVersion::new(7, 0)));
+        assert_eq!(plugin.meta.api_version, Some(ApiVersion::new(8, 0)));
     }
 }
