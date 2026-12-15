@@ -1,4 +1,4 @@
-//! End-to-end lifecycle tests for `sunrise-worldguard` as an SDK 5.0.0 plugin.
+//! End-to-end lifecycle tests for `sunrise-worldguard` as an SDK 8.1.2 plugin.
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -8,8 +8,13 @@ use sunrise_plugin_sdk::combat::{DamageCause, DamageSource};
 use sunrise_plugin_sdk::entity::EntityId;
 use sunrise_plugin_sdk::error::SdkResult;
 use sunrise_plugin_sdk::event::{Cancellable, dispatch_event};
-use sunrise_plugin_sdk::events::block::{BlockBreakEvent, BlockExplodeEvent, BlockPlaceEvent};
-use sunrise_plugin_sdk::events::entity::EntityDamageByEntityEvent;
+use sunrise_plugin_sdk::events::block::{
+    BlockBreakEvent, BlockBurnEvent, BlockExplodeEvent, BlockFromToEvent, BlockIgniteEvent,
+    BlockPlaceEvent, BlockSpreadEvent,
+};
+use sunrise_plugin_sdk::events::entity::{
+    EntityDamageByEntityEvent, EntityDamageEvent, EntityExplodeEvent,
+};
 use sunrise_plugin_sdk::events::player::{InteractAction, PlayerInteractEvent};
 use sunrise_plugin_sdk::identity::{PlayerId, WorldId};
 use sunrise_plugin_sdk::live_host::LiveServerHost;
@@ -142,6 +147,30 @@ fn worldguard_plugin_boots_serves_commands_and_tears_down() -> SdkResult<()> {
         host.event_bus().listener_count_for::<BlockExplodeEvent>(),
         1
     );
+    assert_eq!(
+        host.event_bus().listener_count_for::<EntityExplodeEvent>(),
+        1
+    );
+    assert_eq!(
+        host.event_bus().listener_count_for::<BlockIgniteEvent>(),
+        1
+    );
+    assert_eq!(
+        host.event_bus().listener_count_for::<BlockBurnEvent>(),
+        1
+    );
+    assert_eq!(
+        host.event_bus().listener_count_for::<BlockSpreadEvent>(),
+        1
+    );
+    assert_eq!(
+        host.event_bus().listener_count_for::<BlockFromToEvent>(),
+        1
+    );
+    assert_eq!(
+        host.event_bus().listener_count_for::<EntityDamageEvent>(),
+        1
+    );
     assert!(host.services().contains::<WorldGuardService>());
 
     let service = host.services().require::<WorldGuardService>()?;
@@ -194,6 +223,30 @@ fn worldguard_plugin_boots_serves_commands_and_tears_down() -> SdkResult<()> {
     );
     assert_eq!(
         host.event_bus().listener_count_for::<BlockExplodeEvent>(),
+        0
+    );
+    assert_eq!(
+        host.event_bus().listener_count_for::<EntityExplodeEvent>(),
+        0
+    );
+    assert_eq!(
+        host.event_bus().listener_count_for::<BlockIgniteEvent>(),
+        0
+    );
+    assert_eq!(
+        host.event_bus().listener_count_for::<BlockBurnEvent>(),
+        0
+    );
+    assert_eq!(
+        host.event_bus().listener_count_for::<BlockSpreadEvent>(),
+        0
+    );
+    assert_eq!(
+        host.event_bus().listener_count_for::<BlockFromToEvent>(),
+        0
+    );
+    assert_eq!(
+        host.event_bus().listener_count_for::<EntityDamageEvent>(),
         0
     );
     assert!(!host.services().contains::<WorldGuardService>());

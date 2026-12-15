@@ -1,4 +1,4 @@
-//! `sunrise-plugin-sdk` v5.0.0 plugin surface for the WorldGuard engine.
+//! `sunrise-plugin-sdk` v8.1.2 plugin surface for the WorldGuard engine.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
@@ -8,8 +8,13 @@ use sunrise_plugin_sdk::brigadier::ArgumentType;
 use sunrise_plugin_sdk::command::{ArgSpec, CommandSpec};
 use sunrise_plugin_sdk::error::{SdkError, SdkResult};
 use sunrise_plugin_sdk::event::{Cancellable, EventPriority};
-use sunrise_plugin_sdk::events::block::{BlockBreakEvent, BlockExplodeEvent, BlockPlaceEvent};
-use sunrise_plugin_sdk::events::entity::EntityDamageByEntityEvent;
+use sunrise_plugin_sdk::events::block::{
+    BlockBreakEvent, BlockBurnEvent, BlockExplodeEvent, BlockFromToEvent, BlockIgniteEvent,
+    BlockPlaceEvent, BlockSpreadEvent,
+};
+use sunrise_plugin_sdk::events::entity::{
+    EntityDamageByEntityEvent, EntityDamageEvent, EntityExplodeEvent,
+};
 use sunrise_plugin_sdk::events::player::{InteractAction, PlayerInteractEvent};
 use sunrise_plugin_sdk::effect::{EffectHost, EffectOwner};
 use sunrise_plugin_sdk::feedback::{Particle, Sound, SoundCategory};
@@ -47,8 +52,16 @@ const USE_FLAG: &str = "use";
 const INTERACT_FLAG: &str = "interact";
 const PVP_FLAG: &str = "pvp";
 const TNT_FLAG: &str = "tnt";
+const CREEPER_EXPLOSION_FLAG: &str = "creeper-explosion";
 const OTHER_EXPLOSION_FLAG: &str = "other-explosion";
 const EXPLOSION_FLAGS: [&str; 2] = [TNT_FLAG, OTHER_EXPLOSION_FLAG];
+const LIGHTER_FLAG: &str = "lighter";
+const FIRE_SPREAD_FLAG: &str = "fire-spread";
+const LAVA_FIRE_FLAG: &str = "lava-fire";
+const WATER_FLOW_FLAG: &str = "water-flow";
+const LAVA_FLOW_FLAG: &str = "lava-flow";
+const INVINCIBLE_FLAG: &str = "invincible";
+const MOB_DAMAGE_FLAG: &str = "mob-damage";
 
 /// Shared region engine exposed to other plugins through the service registry.
 #[derive(Clone, Default)]
@@ -178,6 +191,13 @@ impl WorldGuardService {
         let mut state = self.lock();
         let set = state.manager(world).applicable(pos);
         flags_allow(&*set, None, flags)
+    }
+
+    /// Whether `flag` is explicitly allowed at `pos`.
+    pub fn flag_is_allow(&self, world: &WorldId, pos: BlockPos, flag: &str) -> bool {
+        let mut state = self.lock();
+        let set = state.manager(world).applicable(pos);
+        set.query_state(None, flag) == Some(State::Allow)
     }
 }
 
@@ -559,6 +579,134 @@ impl Plugin for WorldGuardPlugin {
             },
         );
 
+        let entity_explosion_service = self.service.clone();
+        ctx.subscribe_cancellable::<EntityExplodeEvent>(
+            EventPriority::High,
+            true,
+            move |event, server| {
+                let world = WorldId::new(event.location.world.as_str());
+                let pos = location_block_pos(&event.location);
+                let flags: &[&str] =
+                    match entity_kind_key(server, &event.location.world, event.entity_id).as_deref()
+                    {
+                        Some("creeper") => &[CREEPER_EXPLOSION_FLAG],
+                        Some("tnt") => &[TNT_FLAG],
+                        _ => &[OTHER_EXPLOSION_FLAG],
+                    };
+                if !entity_explosion_service.allows_flags(&world, pos, flags) {
+                    event.cancelled = true;
+                }
+            },
+        );
+
+        let ignite_service = self.service.clone();
+        ctx.subscribe_cancellable::<BlockIgniteEvent>(
+            EventPriority::High,
+            true,
+            move |event, server| {
+                let world = WorldId::new(event.world.as_str());
+                let pos = block_pos(event.pos);
+                if let Some(entity) = event.igniting_entity
+                    && is_player_entity(server, &event.world, entity)
+                    && let Some(player) = server.player_by_entity(entity)
+                {
+                    enforce(
+                        &ignite_service,
+                        server,
+                        player,
+                        &event.world,
+                        event.pos,
+                        LIGHTER_FLAG,
+                        &mut event.cancelled,
+                    );
+                    return;
+                }
+                let flags: &[&str] = match event.igniting_block {
+                    Some(source) => {
+                        match block_material_key(server, &event.world, source).as_deref() {
+                            Some("lava") => &[LAVA_FIRE_FLAG],
+                            _ => &[FIRE_SPREAD_FLAG],
+                        }
+                    }
+                    None => &[FIRE_SPREAD_FLAG],
+                };
+                if !ignite_service.allows_flags(&world, pos, flags) {
+                    event.cancelled = true;
+                }
+            },
+        );
+
+        let burn_service = self.service.clone();
+        ctx.subscribe_cancellable::<BlockBurnEvent>(
+            EventPriority::High,
+            true,
+            move |event, _server| {
+                let world = WorldId::new(event.world.as_str());
+                if !burn_service.allows_flags(&world, block_pos(event.pos), &[FIRE_SPREAD_FLAG]) {
+                    event.cancelled = true;
+                }
+            },
+        );
+
+        let spread_service = self.service.clone();
+        ctx.subscribe_cancellable::<BlockSpreadEvent>(
+            EventPriority::High,
+            true,
+            move |event, _server| {
+                if event.new_state.material.key().key() != "fire" {
+                    return;
+                }
+                let world = WorldId::new(event.world.as_str());
+                if !spread_service.allows_flags(&world, block_pos(event.pos), &[FIRE_SPREAD_FLAG])
+                {
+                    event.cancelled = true;
+                }
+            },
+        );
+
+        let flow_service = self.service.clone();
+        ctx.subscribe_cancellable::<BlockFromToEvent>(
+            EventPriority::High,
+            true,
+            move |event, _server| {
+                let flag = match event.block.material.key().key() {
+                    "water" => WATER_FLOW_FLAG,
+                    "lava" => LAVA_FLOW_FLAG,
+                    _ => return,
+                };
+                let world = WorldId::new(event.world.as_str());
+                if !flow_service.allows_flags(&world, block_pos(event.to), &[flag]) {
+                    event.cancelled = true;
+                }
+            },
+        );
+
+        let damage_service = self.service.clone();
+        ctx.subscribe_cancellable::<EntityDamageEvent>(
+            EventPriority::High,
+            true,
+            move |event, server| {
+                let world = WorldId::new(event.world.as_str());
+                let pos = block_pos(event.pos);
+                let victim_is_player = server.player_by_entity(event.entity_id).is_some()
+                    || is_player_entity(server, &event.world, event.entity_id);
+                if victim_is_player && damage_service.flag_is_allow(&world, pos, INVINCIBLE_FLAG) {
+                    event.cancelled = true;
+                    return;
+                }
+                let attacker = event.source.causing_entity().or(event.source.direct_entity());
+                if let Some(attacker) = attacker {
+                    let attacker_is_player = server.player_by_entity(attacker).is_some()
+                        || is_player_entity(server, &event.world, attacker);
+                    if !attacker_is_player
+                        && !damage_service.allows_flags(&world, pos, &[MOB_DAMAGE_FLAG])
+                    {
+                        event.cancelled = true;
+                    }
+                }
+            },
+        );
+
         Ok(())
     }
 
@@ -614,6 +762,40 @@ fn emit_deny_feedback_with(
 
 fn block_pos(pos: SdkBlockPos) -> BlockPos {
     BlockPos::new(pos.x, pos.y, pos.z)
+}
+
+fn location_block_pos(location: &SdkLocation) -> BlockPos {
+    BlockPos::new(
+        location.x.floor() as i32,
+        location.y.floor() as i32,
+        location.z.floor() as i32,
+    )
+}
+
+fn block_material_key(
+    server: &mut dyn ServerContext,
+    world: &SdkWorldId,
+    pos: SdkBlockPos,
+) -> Option<String> {
+    let mut key = None;
+    server.with_world(world, &mut |view| {
+        key = Some(view.get_block(pos).material.key().key().to_owned());
+    });
+    key
+}
+
+fn entity_kind_key(
+    server: &mut dyn ServerContext,
+    world: &SdkWorldId,
+    entity: sunrise_plugin_sdk::entity::EntityId,
+) -> Option<String> {
+    let mut key = None;
+    server.with_world(world, &mut |view| {
+        view.with_entity(entity, &mut |entity| {
+            key = Some(entity.kind().key().to_owned());
+        });
+    });
+    key
 }
 
 fn is_player_entity(

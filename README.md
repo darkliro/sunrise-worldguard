@@ -2,13 +2,38 @@
 
 A first-party, WorldGuard-parity region protection engine for Sunrise servers.
 
-This is the **engine**: regions, flags, resolution, queries, sessions, storage
-and the `/rg` command surface, with no game types in it. The adapter that turns
-game hooks into protection calls lives with the mod and talks to this crate
-through `adapter::ProtectionCheck`.
+The crate holds regions, flags, resolution, queries, sessions, storage and the
+`/rg` command surface, plus the `sunrise-plugin-sdk` 8.1.2 plugin adapter that
+wires game events into protection checks.
 
-Status: **seam only**. The contract types compile and are tested; no flag, no
-command and no query is implemented yet. Parity is **0 % weighted** of 191 ledger rows.
+## Plugin surface
+
+- `WorldGuardPlugin::new()` returns the first-party `Plugin` implementation and
+  registers the `WorldGuardService` service and the `/region` (`/rg`, `/wg`,
+  `/worldguard`) command.
+- On enable the plugin records each world's `WorldUuid` in the service and
+  captures a generation-scoped `EffectOwner` from the `EffectHost`, when the
+  host provides one. Denials emit particle and sound feedback through that
+  host; disabling clears the owner and world UUIDs.
+- `WorldGuardService` exposes region queries, selections, bypass state, and
+  flag checks (`allows_block_change`, `allows_interaction`, `allows_flags`,
+  `flag_is_allow`).
+
+## Wired protection listeners
+
+| SDK event | Enforced flags |
+|---|---|
+| `BlockBreakEvent` | `build` + `block-break` |
+| `BlockPlaceEvent` | `build` + `block-place` |
+| `PlayerInteractEvent` | `use` + `interact` |
+| `EntityDamageByEntityEvent` | `pvp` |
+| `EntityDamageEvent` | `invincible` (players), `mob-damage` (mob attackers) |
+| `BlockExplodeEvent` | `tnt`, `other-explosion` |
+| `EntityExplodeEvent` | `tnt` (TNT), `creeper-explosion` (creepers), `other-explosion` (everything else) |
+| `BlockIgniteEvent` | `lighter` with `build` (players), `lava-fire` (lava source), `fire-spread` (other sources) |
+| `BlockBurnEvent` | `fire-spread` |
+| `BlockSpreadEvent` | `fire-spread` when the spread state is fire |
+| `BlockFromToEvent` | `water-flow` for water, `lava-flow` for lava |
 
 ## Documents
 
@@ -24,7 +49,7 @@ command and no query is implemented yet. Parity is **0 % weighted** of 191 ledge
 ```sh
 export CARGO_TARGET_DIR=/srv/build/t3-target/worldguard
 cargo check --all-targets
-cargo test
+cargo test --all-targets
 cargo clippy --all-targets -- -D warnings
 cargo fmt -- --check
 python3 tools/parity_check.py
@@ -50,6 +75,7 @@ src/manager.rs      per-world region lifecycle
 src/session/        per-player session and the 14 flag handlers
 src/store/          native format, regions.yml import/export, migrations
 src/command/        command specs, the argument parser and the families
+src/sdk_plugin.rs   SDK 8.1.2 plugin surface and event-to-flag wiring
 src/protection/     cause attribution and the event-to-flag wiring
 src/adapter/        the game-side seam
 ```

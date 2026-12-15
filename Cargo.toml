@@ -10,7 +10,7 @@ publish = false
 [dependencies]
 glam = { version = "0.30", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
-sunrise-plugin-sdk = { path = "../sunrise-plugin-sdk", version = "8.0.0" }
+sunrise-plugin-sdk = { path = "../sunrise-plugin-sdk", version = "8.1.2" }
 
 [lints.clippy]
 too_many_arguments = "allow"
