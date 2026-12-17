@@ -1,6 +1,6 @@
 # sunrise-worldguard
 
-A first-party, WorldGuard-parity region protection engine for Sunrise servers.
+A first-party, WorldGuard-compatible region protection engine for Sunrise servers.
 
 The crate holds regions, flags, resolution, queries, sessions, storage and the
 `/rg` command surface, plus the `sunrise-plugin-sdk` 8.1.2 plugin adapter that
@@ -39,10 +39,20 @@ wires game events into protection checks.
 
 | File | What it is |
 |---|---|
-| `PARITY_AUDIT.md` | what upstream WorldGuard 7.0.22 does, cited file:line, and what parity costs |
+| `PARITY_AUDIT.md` | what upstream WorldGuard 7.0.22 does, cited file:line, and compatibility gaps |
 | `PARITY_LEDGER.toml` | 191 rows: 45 commands, 103 flags, 43 domain areas, each with an owning lane |
 | `parity/README.md` | ledger schema and scoring rules |
 | `MASTERPLAN.md` | architecture, waves, disjoint file ownership, Wave-1 dispatch briefs |
+
+## Clean-room provenance
+
+Clean-room implementation: zero upstream Java code is copied or vendored. The
+crate is written from scratch against the Sunrise SDK and the behaviour
+documented in upstream WorldGuard 7.0.22, and aims to be compatible with that
+behaviour.
+
+The `sunrise-plugin-sdk` dependency resolves from the pinned git tag `v8.1.2`,
+so no local sibling checkout is required.
 
 ## Verify
 
