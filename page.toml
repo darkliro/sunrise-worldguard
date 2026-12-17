@@ -1,0 +1,28 @@
+name = "Sunrise WorldGuard"
+summary = "WorldGuard-compatible region protection with regions, owners, members, flags and event enforcement for Sunrise."
+description = """
+WorldGuard-compatible region protection engine for Sunrise servers, built clean-room against the upstream 7.0.22 behaviour.
+
+## Features
+
+- Regions with owners, members, groups and 103 flags across 191 parity ledger rows
+- `/region` (`/rg`, `/wg`, `/worldguard`) command surface for region management and flag queries
+- Protection listeners for block break/place, interact, PvP, damage, explosions, ignition, fire spread and fluid flow
+- `WorldGuardService` with queries, selections, bypass state and flag checks
+- `EffectOwner` denial particles and sounds through the host `EffectHost`
+- `WorldUuid` tracking with clean teardown and reload
+
+## Requirements
+
+- Sunrise server with Plugin SDK 8.x (API 0.2), server side
+"""
+authors = ["darkliro"]
+license = "MIT"
+homepage = "https://github.com/darkliro/sunrise-worldguard"
+issues = "https://github.com/darkliro/sunrise-worldguard/issues"
+icon = "icon.png"
+categories = ["management", "utility"]
+
+[[screenshots]]
+path = "overview.png"
+caption = "Sunrise WorldGuard overview"
