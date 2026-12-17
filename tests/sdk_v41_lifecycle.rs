@@ -151,22 +151,10 @@ fn worldguard_plugin_boots_serves_commands_and_tears_down() -> SdkResult<()> {
         host.event_bus().listener_count_for::<EntityExplodeEvent>(),
         1
     );
-    assert_eq!(
-        host.event_bus().listener_count_for::<BlockIgniteEvent>(),
-        1
-    );
-    assert_eq!(
-        host.event_bus().listener_count_for::<BlockBurnEvent>(),
-        1
-    );
-    assert_eq!(
-        host.event_bus().listener_count_for::<BlockSpreadEvent>(),
-        1
-    );
-    assert_eq!(
-        host.event_bus().listener_count_for::<BlockFromToEvent>(),
-        1
-    );
+    assert_eq!(host.event_bus().listener_count_for::<BlockIgniteEvent>(), 1);
+    assert_eq!(host.event_bus().listener_count_for::<BlockBurnEvent>(), 1);
+    assert_eq!(host.event_bus().listener_count_for::<BlockSpreadEvent>(), 1);
+    assert_eq!(host.event_bus().listener_count_for::<BlockFromToEvent>(), 1);
     assert_eq!(
         host.event_bus().listener_count_for::<EntityDamageEvent>(),
         1
@@ -229,22 +217,10 @@ fn worldguard_plugin_boots_serves_commands_and_tears_down() -> SdkResult<()> {
         host.event_bus().listener_count_for::<EntityExplodeEvent>(),
         0
     );
-    assert_eq!(
-        host.event_bus().listener_count_for::<BlockIgniteEvent>(),
-        0
-    );
-    assert_eq!(
-        host.event_bus().listener_count_for::<BlockBurnEvent>(),
-        0
-    );
-    assert_eq!(
-        host.event_bus().listener_count_for::<BlockSpreadEvent>(),
-        0
-    );
-    assert_eq!(
-        host.event_bus().listener_count_for::<BlockFromToEvent>(),
-        0
-    );
+    assert_eq!(host.event_bus().listener_count_for::<BlockIgniteEvent>(), 0);
+    assert_eq!(host.event_bus().listener_count_for::<BlockBurnEvent>(), 0);
+    assert_eq!(host.event_bus().listener_count_for::<BlockSpreadEvent>(), 0);
+    assert_eq!(host.event_bus().listener_count_for::<BlockFromToEvent>(), 0);
     assert_eq!(
         host.event_bus().listener_count_for::<EntityDamageEvent>(),
         0

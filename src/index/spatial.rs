@@ -30,10 +30,7 @@ impl SpatialIndex {
     }
 
     fn invalidate(&mut self) {
-        *self
-            .tree
-            .get_mut()
-            .unwrap_or_else(PoisonError::into_inner) = None;
+        *self.tree.get_mut().unwrap_or_else(PoisonError::into_inner) = None;
     }
 
     fn sorted_ids(&self, ids: &mut [RegionId]) {

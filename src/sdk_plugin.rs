@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use sunrise_plugin_sdk::actor::{CommandActor, MessageSink};
 use sunrise_plugin_sdk::brigadier::ArgumentType;
 use sunrise_plugin_sdk::command::{ArgSpec, CommandSpec};
+use sunrise_plugin_sdk::effect::{EffectHost, EffectOwner};
 use sunrise_plugin_sdk::error::{SdkError, SdkResult};
 use sunrise_plugin_sdk::event::{Cancellable, EventPriority};
 use sunrise_plugin_sdk::events::block::{
@@ -16,11 +17,10 @@ use sunrise_plugin_sdk::events::entity::{
     EntityDamageByEntityEvent, EntityDamageEvent, EntityExplodeEvent,
 };
 use sunrise_plugin_sdk::events::player::{InteractAction, PlayerInteractEvent};
-use sunrise_plugin_sdk::effect::{EffectHost, EffectOwner};
 use sunrise_plugin_sdk::feedback::{Particle, Sound, SoundCategory};
 use sunrise_plugin_sdk::identity::{PlayerId, WorldId as SdkWorldId};
-use sunrise_plugin_sdk::pdc::NamespacedKey;
 use sunrise_plugin_sdk::manager::{Plugin, PluginContext};
+use sunrise_plugin_sdk::pdc::NamespacedKey;
 use sunrise_plugin_sdk::permission::PermissionProvider;
 use sunrise_plugin_sdk::plugin::{ApiVersion, CommandResult, PluginMeta};
 use sunrise_plugin_sdk::server::ServerContext;
@@ -218,7 +218,6 @@ impl WorldGuardService {
         );
         emit_deny_feedback_with(server.effect_host(), owner.as_ref(), player, &location);
     }
-
 }
 
 fn flags_allow(
@@ -552,12 +551,7 @@ impl Plugin for WorldGuardPlugin {
                 if !pvp_service.allows_flags(&world, pos, &[PVP_FLAG]) {
                     event.cancelled = true;
                     if let Some(player) = server.player_by_entity(event.damager_id) {
-                        pvp_service.emit_deny_feedback(
-                            server,
-                            player,
-                            &location.world,
-                            pos,
-                        );
+                        pvp_service.emit_deny_feedback(server, player, &location.world, pos);
                     }
                 }
             },
@@ -586,13 +580,17 @@ impl Plugin for WorldGuardPlugin {
             move |event, server| {
                 let world = WorldId::new(event.location.world.as_str());
                 let pos = location_block_pos(&event.location);
-                let flags: &[&str] =
-                    match entity_kind_key(server, &event.location.world, event.entity_id).as_deref()
-                    {
-                        Some("creeper") => &[CREEPER_EXPLOSION_FLAG],
-                        Some("tnt") => &[TNT_FLAG],
-                        _ => &[OTHER_EXPLOSION_FLAG],
-                    };
+                let flags: &[&str] = match entity_kind_key(
+                    server,
+                    &event.location.world,
+                    event.entity_id,
+                )
+                .as_deref()
+                {
+                    Some("creeper") => &[CREEPER_EXPLOSION_FLAG],
+                    Some("tnt") => &[TNT_FLAG],
+                    _ => &[OTHER_EXPLOSION_FLAG],
+                };
                 if !entity_explosion_service.allows_flags(&world, pos, flags) {
                     event.cancelled = true;
                 }
@@ -657,8 +655,7 @@ impl Plugin for WorldGuardPlugin {
                     return;
                 }
                 let world = WorldId::new(event.world.as_str());
-                if !spread_service.allows_flags(&world, block_pos(event.pos), &[FIRE_SPREAD_FLAG])
-                {
+                if !spread_service.allows_flags(&world, block_pos(event.pos), &[FIRE_SPREAD_FLAG]) {
                     event.cancelled = true;
                 }
             },
@@ -694,7 +691,10 @@ impl Plugin for WorldGuardPlugin {
                     event.cancelled = true;
                     return;
                 }
-                let attacker = event.source.causing_entity().or(event.source.direct_entity());
+                let attacker = event
+                    .source
+                    .causing_entity()
+                    .or(event.source.direct_entity());
                 if let Some(attacker) = attacker {
                     let attacker_is_player = server.player_by_entity(attacker).is_some()
                         || is_player_entity(server, &event.world, attacker);
@@ -1299,7 +1299,12 @@ mod tests {
         let location = SdkLocation::at(world, 1.5, 64.5, 2.5);
         let mut effects = EffectEngine::new();
 
-        emit_deny_feedback_with(Some(&mut effects), Some(&owner), PlayerId::new(7), &location);
+        emit_deny_feedback_with(
+            Some(&mut effects),
+            Some(&owner),
+            PlayerId::new(7),
+            &location,
+        );
 
         let packets = effects.packets();
         assert_eq!(packets.len(), 2);
@@ -1312,8 +1317,7 @@ mod tests {
 
         assert_eq!(effects.cleanup_plugin_direct(PLUGIN_NAME), 2);
         assert!(
-            EffectHost::play_sound(&mut effects, &owner, PlayerId::new(7), &deny_sound())
-                .is_err()
+            EffectHost::play_sound(&mut effects, &owner, PlayerId::new(7), &deny_sound()).is_err()
         );
         let reloaded = host.plugin_context(PLUGIN_NAME).effect_owner();
         assert!(reloaded.generation() > owner.generation());
@@ -1340,10 +1344,8 @@ mod tests {
     fn plugin_records_world_uuid_and_clears_owner_on_disable() -> SdkResult<()> {
         let world = SdkWorldId::new("minecraft:overworld")?;
         let uuid = WorldUuid::new(0x1234_5678_9abc_def0_1234_5678_9abc_def0);
-        let data_dir = std::env::temp_dir().join(format!(
-            "sunrise-worldguard-sdk8-{}",
-            std::process::id()
-        ));
+        let data_dir =
+            std::env::temp_dir().join(format!("sunrise-worldguard-sdk8-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&data_dir);
         std::fs::create_dir_all(&data_dir).expect("create data dir");
 
@@ -1365,11 +1367,11 @@ mod tests {
         assert!(host.effect_host().is_none());
 
         manager.disable_all(&mut host)?;
+        assert_eq!(manager.state(PLUGIN_NAME), Some(&PluginState::Disabled));
         assert_eq!(
-            manager.state(PLUGIN_NAME),
-            Some(&PluginState::Disabled)
+            service.world_uuid(&WorldId::new("minecraft:overworld")),
+            None
         );
-        assert_eq!(service.world_uuid(&WorldId::new("minecraft:overworld")), None);
         assert!(host.folia().folia_handle().is_empty());
 
         let _ = std::fs::remove_dir_all(&data_dir);
