@@ -17,7 +17,7 @@ WorldGuard-compatible region protection engine for Sunrise servers, built clean-
 - Sunrise server with Plugin SDK 8.x (API 0.2), server side
 """
 authors = ["darkliro"]
-license = "MIT"
+license = "PolyForm-Shield-1.0.0"
 homepage = "https://github.com/darkliro/sunrise-worldguard"
 issues = "https://github.com/darkliro/sunrise-worldguard/issues"
 icon = "icon.png"
